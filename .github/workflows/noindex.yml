@@ -1,0 +1,54 @@
+# Adds <meta name="robots" content="noindex"> to any HTML page that does not
+# have it yet, so search engines don't list the app pages. Links keep working.
+name: Add noindex to app pages
+on:
+  push:
+    branches: [main]
+    paths: ['**.html', '**.htm']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: noindex
+  cancel-in-progress: false
+jobs:
+  noindex:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the noindex tag where it is missing
+        run: |
+          python3 - <<'PY'
+          import os, re
+          TAG = b'<meta name="robots" content="noindex">'
+          changed = []
+          for root, dirs, files in os.walk('.'):
+              dirs[:] = [d for d in dirs if d != '.git']
+              for f in files:
+                  if not f.lower().endswith(('.html', '.htm')):
+                      continue
+                  p = os.path.join(root, f)
+                  b = open(p, 'rb').read()
+                  if not b.lstrip().startswith(b'<'):
+                      continue  # empty or not really HTML
+                  if re.search(rb'name=["\']robots["\'][^>]*noindex', b[:300000], re.I):
+                      continue
+                  m = re.search(rb'<head(\s[^>]*)?>', b, re.I) or re.search(rb'<html(\s[^>]*)?>', b, re.I)
+                  nb = b[:m.end()] + b'\n' + TAG + b[m.end():] if m else TAG + b'\n' + b
+                  open(p, 'wb').write(nb)
+                  changed.append(p)
+          print(len(changed), 'file(s) tagged')
+          for c in changed:
+              print(' ', c)
+          PY
+      - name: Commit and republish the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "Nothing to add"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Add noindex to new app pages"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

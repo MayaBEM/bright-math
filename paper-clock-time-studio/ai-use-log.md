@@ -54,3 +54,4 @@ Tool used: Claude (AI coding assistant, Claude Code)
 |---|---|---|---|
 | 2026-11-29 | First full build of the web app (see above) | New product: telling the time, K-5 and ESL | Maya (brief and all design choices); AI (code and drawings) |
 | 2026-11-30 | Redesign: Candy Pop Sticker theme, Baloo 2 + Andika fonts, new animations, 11 fixes | Look modern, more fun, brighter and cuter; old font not wanted | Maya (theme, font, approved fixes); AI (code) |
+| 2026-11-30 | Finished remaining items: Thai teacher tips rewritten more clearly, new "Hide answers" button in Teach (children say the time first, then the teacher shows the answer), touch-drag, sound, mute and full-screen checks added | Maya asked to finish the remaining work | Maya (approval); AI (code, tips draft, tests) |

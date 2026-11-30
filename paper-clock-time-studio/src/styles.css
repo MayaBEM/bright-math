@@ -52,7 +52,7 @@ input { font-family: var(--body); }
 .tbtitle span { display: inline-block; font-weight: 800; font-size: 21px; line-height: 1.2; background: var(--yellow); padding: 3px 14px; border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); transform: rotate(-1.5deg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; animation: tagIn .5s var(--pop); }
 @keyframes tagIn { from { transform: rotate(-12deg) scale(.6); opacity: 0; } }
 .tbright { display: flex; align-items: center; gap: 8px; }
-.main { flex: 1; overflow: auto; padding: 22px 18px 18px; position: relative; -webkit-overflow-scrolling: touch; }
+.main { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 22px 18px 18px; position: relative; -webkit-overflow-scrolling: touch; }
 .main > * { animation: scrIn .45s cubic-bezier(.2,.9,.3,1.1) both; }
 @keyframes scrIn { from { opacity: 0; transform: translateY(18px) scale(.985); } }
 .main.scr-home { padding: 0; }
@@ -757,3 +757,10 @@ input { font-family: var(--body); }
 .hc { width: clamp(62px, 7.5vw, 112px); }
 .herochars { right: -3%; }
 @media (min-width: 1600px) { .homeR { height: min(80vh, 820px); } .heroclock { width: min(64%, 56vh); } }
+
+/* Teach: hide answers so children say the time first */
+.board.covered .digihost, .board.covered .wordhost, .board.covered .bigdigi { visibility: hidden; }
+.board.covered .wordcard, .board.covered .digicard { position: relative; }
+.board.covered .wordcard::after, .board.covered .digicard::after { content: 'Say it first!'; position: absolute; inset: 8px; display: flex; align-items: center; justify-content: center; font-family: var(--head); font-weight: 800; font-size: 26px; background: repeating-linear-gradient(45deg, var(--yellowL) 0 14px, #fff 14px 28px); border: 3px dashed var(--ink); }
+.board.covered .digicard .stripcard { visibility: hidden; }
+.herochars { right: 0; } @media (min-width: 1100px) { .herochars { right: -3%; } }

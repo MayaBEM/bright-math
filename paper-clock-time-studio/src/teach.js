@@ -80,7 +80,7 @@ SCREENS.teach = (root) => {
     [[-60, '-1 h', 'h'], [-15, '-15 min', 'm'], [-5, '-5 min', 'm'], [-1, '-1 min', 'm'], [1, '+1 min', 'm'], [5, '+5 min', 'm'], [15, '+15 min', 'm'], [60, '+1 h', 'h']]
       .map(([d, l, c]) => '<button class="btn small ' + (c === 'h' ? 'red' : 'blue') + '" data-step="' + d + '">' + l + '</button>').join('') +
     '</div>' +
-    '<div class="typerow"><input id="typeT" class="tin" placeholder="Type a time: 2:45, 14:45, 2:45 pm" aria-label="Type a time"><button class="btn small yellow" id="typeGo">Set</button><button class="btn small white" id="rndT">Random</button><button class="btn small white" id="nowT">Now</button><button class="btn small green" id="runT">Run</button></div>' +
+    '<div class="typerow"><input id="typeT" class="tin" placeholder="Type a time: 2:45, 14:45, 2:45 pm" aria-label="Type a time"><button class="btn small yellow" id="typeGo">Set</button><button class="btn small white" id="rndT">Random</button><button class="btn small white" id="nowT">Now</button><button class="btn small green" id="runT">Run</button><button class="btn small pink" id="hideA">Hide answers</button></div>' +
     '<div class="showrow"><span class="showlbl">Show me</span><div class="showbtns">' +
     '<button class="btn small white" data-show="count5">Count by 5s</button>' +
     '<button class="btn small white" data-show="pastto">Past and to</button>' +
@@ -89,6 +89,11 @@ SCREENS.teach = (root) => {
     '<button class="btn small white" data-show="elapsed">How long?</button>' +
     '</div></div></div>';
   let busy = false, runIv = null;
+  const setCover = (on) => {
+    B.root.querySelector('.board').classList.toggle('covered', on);
+    $('#hideA', root).textContent = on ? 'Show answers' : 'Hide answers';
+  };
+  $('#hideA', root).onclick = () => { const on = !B.root.querySelector('.board').classList.contains('covered'); setCover(on); SFX.play(on ? 'whoosh' : 'pop'); if (!on) sparkle($('.wordcard', root), 10); };
   const stopRun = () => { if (runIv) { clearInterval(runIv); runIv = null; $('#runT', root).textContent = 'Run'; } };
   $$('[data-step]', root).forEach((b) => b.onclick = () => {
     if (busy) return; stopRun(); B.clock.clearOverlay();
@@ -215,7 +220,7 @@ SCREENS.teach = (root) => {
 /* ---------- LESSONS ---------- */
 const LESSONS = [
   { id: 'oclock', title: 'O\'clock', level: 1, practice: 'read', icon: 'wake',
-    tipTh: 'เด็กมักสับสนเข็มสั้นกับเข็มยาว ให้เรียก "hour hand" (สั้น สีแดง) และ "minute hand" (ยาว สีน้ำเงิน) ทุกครั้ง และฝึกให้ดูเข็มชั่วโมงก่อนเสมอ เวลาเต็มชั่วโมง เข็มนาทีชี้ที่ 12 เสมอ',
+    tipTh: 'เด็กมักสับสนเข็มสั้นกับเข็มยาว ครูควรเรียกให้ชัดทุกครั้งว่า "hour hand" (เข็มสั้น สีแดง) และ "minute hand" (เข็มยาว สีน้ำเงิน) ฝึกให้ดูเข็มชั่วโมงก่อนเสมอ และจำว่าเวลาเต็มชั่วโมง (o\'clock) เข็มนาทีจะชี้ที่เลข 12 ทุกครั้ง',
     tipEn: 'Children often mix up the two hands. Always say "hour hand" (short, red) and "minute hand" (long, blue), and teach them to look at the hour hand first. At o\'clock, the minute hand always points to 12.',
     steps: [
       { t: 180, text: 'This is a clock. It has a <b class="wh">short hand</b> and a <b class="wm">long hand</b>.' },
@@ -226,7 +231,7 @@ const LESSONS = [
       { try: 540, text: 'Your turn! Set the clock to <b><span class="wh">nine</span> o\'clock</b>.' }
     ] },
   { id: 'half', title: 'Half past', level: 1, practice: 'read', icon: 'lunch',
-    tipTh: 'ข้อผิดพลาดที่พบบ่อย: ตอนครึ่งชั่วโมง เข็มชั่วโมงอยู่ "ระหว่าง" สองตัวเลข เด็กมักอ่านตัวเลขที่ใกล้กว่า เช่น 2:30 อ่านเป็น "half past three" ให้สอนว่าอ่านตัวเลขที่เข็มชั่วโมง "เพิ่งผ่านมา" ใช้ปุ่ม Show me "Slow hour hand" ช่วยได้มาก',
+    tipTh: 'ข้อผิดพลาดที่พบบ่อย: ตอนครึ่งชั่วโมง เข็มชั่วโมงจะอยู่ตรงกลางระหว่างสองตัวเลข เด็กมักอ่านตัวเลขที่ใกล้กว่า เช่น 2:30 อ่านเป็น "half past three" ให้สอนว่าต้องอ่านตัวเลขที่เข็มชั่วโมง "เพิ่งผ่านมา" ปุ่ม Show me → "Slow hour hand" ช่วยให้เห็นภาพชัดมาก',
     tipEn: 'Common mistake: at half past, the hour hand is between two numbers and children read the nearer one (2:30 read as "half past three"). Teach them to read the number the hour hand has just passed. "Show me: Slow hour hand" helps a lot.',
     steps: [
       { t: 120, text: 'It\'s <b><span class="wh">two</span> o\'clock</b>. Watch the minute hand.' },
@@ -237,7 +242,7 @@ const LESSONS = [
       { try: 510, text: 'Your turn! Set the clock to <b><span class="wm">half</span> past <span class="wh">eight</span></b>.' }
     ] },
   { id: 'quarters', title: 'Quarter past and quarter to', level: 2, practice: 'read', icon: 'cake', face: 'learning',
-    tipTh: 'ใช้หน้าปัด Learning face: ฝั่งขวา (สีเขียว) = past ฝั่งซ้าย (สีส้ม) = to เมื่อเป็น "quarter to" ต้องพูดชั่วโมง "ถัดไป" เช่น 4:45 = quarter to five เด็กมักพูด quarter to four ถ้าสอนแบบอเมริกัน เลือก quarter after / quarter of ได้ใน Clock options',
+    tipTh: 'ใช้หน้าปัด Learning face: ครึ่งขวา (สีเขียว) คือ past ครึ่งซ้าย (สีส้ม) คือ to เมื่อพูด "quarter to" ต้องใช้ชั่วโมงถัดไป เช่น 4:45 = quarter to five (เด็กมักพูดผิดเป็น quarter to four) ถ้าสอนแบบอเมริกัน เลือก quarter after / quarter of ได้ใน Clock options',
     tipEn: 'Use the Learning face: right side (green) = past, left side (orange) = to. With "quarter to" we say the NEXT hour: 4:45 = quarter to five (children often say "quarter to four"). For American English, choose "quarter after / quarter of" in Clock options.',
     steps: [
       { t: 240, text: 'A <b>quarter</b> is one of <b>four</b> equal parts. The clock face has four quarters.' },
@@ -248,7 +253,7 @@ const LESSONS = [
       { try: 345, text: 'Your turn! Set the clock to <b><span class="wm">quarter</span> {to} <span class="wh">six</span></b>.' }
     ] },
   { id: 'five', title: '5-minute times', level: 3, practice: 'read', icon: 'play',
-    tipTh: 'ตัวเลขบนหน้าปัดไม่ใช่นาที ต้องนับทีละ 5 (ใช้ Show me "Count by 5s") และเปิด Minute numbers ช่วยในช่วงแรก ฝั่ง "to" ให้นับถอยหลังจาก 12 เช่น 3:40 = twenty to four',
+    tipTh: 'ตัวเลขบนหน้าปัดไม่ใช่จำนวนนาที ต้องนับเพิ่มทีละ 5 (ใช้ Show me → "Count by 5s") ช่วงแรกเปิด Minute numbers ไว้ช่วยได้ ส่วนฝั่ง "to" ให้นับถอยหลังจากเลข 12 เช่น 3:40 = twenty to four',
     tipEn: 'The numbers on the clock are not minutes: count in fives ("Show me: Count by 5s") and turn on Minute numbers at first. On the "to" side, count back from 12: 3:40 = twenty to four.',
     steps: [
       { t: 180, count5: true, text: 'Each number on the clock means <b class="wm">5 more minutes</b>. Let\'s count: 5, 10, 15 ...' },
@@ -259,7 +264,7 @@ const LESSONS = [
       { try: 590, text: 'One more! Set the clock to <b><span class="wm">ten</span> {to} <span class="wh">ten</span></b>.' }
     ] },
   { id: 'one', title: '1-minute times', level: 4, practice: 'read', icon: 'homework',
-    tipTh: 'ให้นับทีละ 5 จนถึงตัวเลขก่อนหน้า แล้วนับต่อทีละ 1 ตามขีดเล็ก ถ้านาทีไม่ใช่ทวีคูณของ 5 ต้องพูด "minutes" ด้วย เช่น seven minutes past two และ 2:05 อ่านแบบดิจิทัลว่า "two oh five" (ไม่ใช่ two five)',
+    tipTh: 'ให้นับทีละ 5 ไปจนถึงตัวเลขก่อนหน้า แล้วนับต่อทีละ 1 ตามขีดเล็ก ถ้านาทีไม่ลงตัวกับ 5 ต้องมีคำว่า "minutes" เช่น seven minutes past two และเวลาดิจิทัล 2:05 อ่านว่า "two oh five" (ไม่ใช่ "two five")',
     tipEn: 'Count in fives to the number before, then count on in ones on the small marks. When the minutes are not a multiple of 5, say "minutes": seven minutes past two. Read 2:05 as "two oh five", not "two five".',
     steps: [
       { t: 120, text: 'The small marks between the numbers are <b class="wm">single minutes</b>. There are 60 marks.' },
@@ -269,7 +274,7 @@ const LESSONS = [
       { try: 252, text: 'Your turn! Set the clock to <b><span class="wh">4</span>:<span class="wm">12</span></b>.' }
     ] },
   { id: 'ampm', title: 'a.m. and p.m.', level: 5, practice: 'ampm', icon: 'sleep', strip: true,
-    tipTh: 'วันหนึ่งมี 24 ชั่วโมง เข็มชั่วโมงหมุนสองรอบ a.m. = เที่ยงคืนถึงก่อนเที่ยง p.m. = เที่ยงถึงก่อนเที่ยงคืน จุดที่เด็กสับสนมากคือ 12:00 p.m. = เที่ยงวัน (noon) และ 12:00 a.m. = เที่ยงคืน (midnight) ใช้แถบกลางวัน-กลางคืนช่วยอธิบาย',
+    tipTh: 'หนึ่งวันมี 24 ชั่วโมง เข็มชั่วโมงจึงหมุนครบสองรอบ a.m. คือตั้งแต่เที่ยงคืนจนถึงก่อนเที่ยงวัน p.m. คือตั้งแต่เที่ยงวันจนถึงก่อนเที่ยงคืน จุดที่เด็กสับสนที่สุดคือ 12:00 p.m. = เที่ยงวัน (noon) และ 12:00 a.m. = เที่ยงคืน (midnight) ใช้แถบกลางวัน–กลางคืนช่วยอธิบาย',
     tipEn: 'A day has 24 hours, so the hour hand goes round twice. a.m. = midnight to just before noon; p.m. = noon to just before midnight. The hardest part: 12:00 p.m. is noon and 12:00 a.m. is midnight. Use the day and night strip.',
     steps: [
       { t: 420, text: 'A day has <b>24 hours</b>. The hour hand goes round the clock <b>two times</b> every day.' },
@@ -280,7 +285,7 @@ const LESSONS = [
       { t: 0, anim: 1300, text: '<b>12:00</b> at night is <b>midnight</b>. It is <b>12:00 a.m.</b> A new day starts!' }
     ] },
   { id: 'h24', title: '24-hour time', level: 5, practice: 'convert', icon: 'bus', strip: true, digital24: true,
-    tipTh: 'หลังเที่ยงวันให้ "บวก 12" (3:15 p.m. = 15:15) และกลับเป็น 12 ชั่วโมงให้ "ลบ 12" (19:40 = 7:40 p.m.) เด็กมักลบ 10 แทน 12 (19:40 → 9:40) เที่ยงคืน = 00:00 และเวลาเช้าใส่ 0 ข้างหน้า เช่น 09:05',
+    tipTh: 'เวลาหลังเที่ยงวันให้ "บวก 12" (3:15 p.m. = 15:15) ถ้าจะกลับเป็นแบบ 12 ชั่วโมงให้ "ลบ 12" (19:40 = 7:40 p.m.) เด็กมักลบ 10 แทน 12 (19:40 → 9:40) ย้ำว่าเที่ยงคืนคือ 00:00 และเวลาตอนเช้าต้องเติม 0 ข้างหน้า เช่น 09:05',
     tipEn: 'After noon, add 12 (3:15 p.m. = 15:15). To go back, take away 12 (19:40 = 7:40 p.m.). Children often take away 10 instead (19:40 → 9:40). Midnight is 00:00, and morning times have a 0 in front: 09:05.',
     steps: [
       { t: 545, text: 'A 24-hour clock counts the hours from <b>0</b> to <b>23</b>. There is no a.m. or p.m.' },
@@ -291,7 +296,7 @@ const LESSONS = [
       { t: 0, anim: 1300, text: 'Midnight (12 a.m.) is <b><span class="wh">00</span>:<span class="wm">00</span></b> in 24-hour time.' }
     ] },
   { id: 'elapsed', title: 'Elapsed time', level: 5, practice: 'elapsed', icon: 'film', timeline: true,
-    tipTh: 'อย่าลบตัวเลขเวลาตรงๆ เพราะ 1 ชั่วโมง = 60 นาที ไม่ใช่ 100 ให้ "นับต่อ" ไปถึงชั่วโมงเต็มก่อน แล้วนับชั่วโมง แล้วนับนาทีที่เหลือ เส้นเวลา (timeline) ช่วยให้เห็นภาพได้ชัด',
+    tipTh: 'อย่าให้เด็กเอาเวลามาลบกันตรง ๆ เพราะ 1 ชั่วโมงมี 60 นาที ไม่ใช่ 100 ให้ "นับต่อ" ไปถึงชั่วโมงเต็มก่อน แล้วนับเป็นชั่วโมง แล้วค่อยนับนาทีที่เหลือ เส้นเวลา (timeline) ในแอปช่วยให้เห็นภาพชัดขึ้น',
     tipEn: 'Do not subtract the digits: one hour is 60 minutes, not 100. Count on to the next whole hour first, then count the hours, then the minutes left. The paper timeline makes this easy to see.',
     steps: [
       { t: 915, text: 'The film starts at <b>3:15</b> and ends at <b>4:40</b>. How long is the film?', tl: [915, 1000, 0] },

@@ -17,10 +17,10 @@ SCREENS.rewards = (root) => {
 };
 
 const TIP_EXTRA = [
-  { th: 'สลับ "past" กับ "to": ให้ดูว่าเข็มนาทีอยู่ฝั่งขวา (past) หรือซ้าย (to) ของหน้าปัด ใช้ Show me "Past and to"', en: 'Mixing up "past" and "to": check which side the minute hand is on, right (past) or left (to). Use "Show me: Past and to".' },
-  { th: 'อ่านเข็มชั่วโมงผิดก่อนครึ่งชั่วโมง: เช่น 2:20 เด็กอาจอ่าน "twenty past three" เพราะเข็มชั่วโมงดูใกล้ 3 ให้ชี้ว่าเข็มเพิ่งผ่าน 2 มาเท่านั้น', en: 'Reading the hour hand wrongly: at 2:20 some children say "twenty past three". Point out that the hour hand has only just passed 2.' },
-  { th: 'สอนออนไลน์ผ่าน Zoom: กด Full screen แล้วใช้หน้า Teach ลากเข็มให้เด็กดู ให้เด็กพูดเวลาออกมาเองก่อน แล้วค่อยเปิดคำอ่านให้ตรวจ', en: 'Teaching on Zoom: press Full screen and use Teach. Move the hands and let children say the time first, then check with the words.' },
-  { th: 'ใช้ Hour hand only สำหรับเด็กเล็กเพื่อฝึก "about three o\'clock" ก่อน แล้วค่อยเพิ่มเข็มนาที', en: 'Use "Hour hand only" with young children to practise "about three o\'clock" first, then add the minute hand.' }
+  { th: 'สลับ "past" กับ "to": ให้ดูว่าเข็มนาทีอยู่ครึ่งขวา (past) หรือครึ่งซ้าย (to) ของหน้าปัด ใช้ Show me → "Past and to" ช่วยสอน', en: 'Mixing up "past" and "to": check which half of the clock the minute hand is on, right (past) or left (to). Use "Show me: Past and to".' },
+  { th: 'อ่านเข็มชั่วโมงผิดก่อนครึ่งชั่วโมง: เช่น 2:20 เด็กอาจอ่านเป็น "twenty past three" เพราะเห็นเข็มชั่วโมงใกล้เลข 3 ให้ชี้ว่าเข็มเพิ่งผ่านเลข 2 มาเท่านั้น', en: 'Reading the hour hand wrongly: at 2:20 some children say "twenty past three". Point out that the hour hand has only just passed 2.' },
+  { th: 'สอนออนไลน์ผ่าน Zoom: กด Full screen แล้วใช้หน้า Teach กดปุ่ม Hide answers เพื่อซ่อนเวลาดิจิทัลและคำอ่าน ลากเข็มให้เด็กดูและให้เด็กพูดเวลาเองก่อน แล้วค่อยกด Show answers เพื่อเฉลย', en: 'Teaching on Zoom: press Full screen and open Teach. Press Hide answers, move the hands and let the children say the time first, then press Show answers to check.' },
+  { th: 'เด็กเล็กเริ่มจากโหมด Hour hand only เพื่อฝึกพูด "about three o\'clock" ก่อน แล้วค่อยเพิ่มเข็มนาที', en: 'Start young children with "Hour hand only" to practise "about three o\'clock", then add the minute hand.' }
 ];
 
 SCREENS.teacher = (root) => {

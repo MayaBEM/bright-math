@@ -5,7 +5,7 @@
   const meta = document.querySelector('meta[name=viewport]');
   const LOCK = 'width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover';
   if (meta) meta.setAttribute('content', LOCK);
-  const SCROLLERS = '.panel-scroll,.mcard,.gal-scroll,.tbody,textarea,.guide,#start';
+  const SCROLLERS = '.panel-scroll,.mcard,.scroll,textarea';
   const inScroller = el => !!(el && el.closest && el.closest(SCROLLERS));
   // 1. no pinch zoom (Safari gesture events), no two-finger moves, no page drag outside the scroll areas
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));

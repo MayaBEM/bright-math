@@ -22,7 +22,7 @@ const STORE_KEY = 'paperClockTimeStudio_v1';
 const DEFAULTS = {
   face: 'classic', theme: 'lemon', marks: true, minuteNums: false, hourOnly: false, geared: true,
   digital24: false, display: 'both', dayStrip: true,
-  styles: ['oclock', 'pastto', 'digital', 'ampm'],
+  styles: ['pastto'], multiWays: false, v3: true,
   past: 'past', to: 'to', half: 'half past', ohNine: false,
   level: 1, qCount: 10, answerMode: 'choose',
   types: { read: true, set: true, match: true, words: true, ampm: true, convert: true, elapsed: true, myday: true },
@@ -31,7 +31,7 @@ const DEFAULTS = {
 };
 const S = {
   set: Object.assign({}, DEFAULTS),
-  prog: { stars: 0, results: [], mistakes: [], seen: {} },
+  prog: { stars: 0, results: [], mistakes: [], seen: {}, tests: {} },
   muted: false
 };
 function load() {
@@ -42,6 +42,8 @@ function load() {
     if (d.set) S.set = Object.assign({}, DEFAULTS, d.set, { types: Object.assign({}, DEFAULTS.types, d.set.types || {}), games: Object.assign({}, DEFAULTS.games, d.set.games || {}) });
     if (d.prog) S.prog = Object.assign(S.prog, d.prog);
     S.muted = !!d.muted;
+    if (!S.set.v3) { S.set.styles = ['pastto']; S.set.multiWays = false; S.set.v3 = true; }
+    S.prog.tests = S.prog.tests || {};
   } catch (e) {}
 }
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify({ set: S.set, prog: S.prog, muted: S.muted })); } catch (e) {} }
@@ -111,15 +113,39 @@ function confetti(n) {
   }
 }
 
+/* ---- chips to choose the way of saying the time (one at a time, or several) ---- */
+const STYLE_SHORT = { oclock: 'O\'clock', pastto: 'Past and to', digital: 'Digital reading', ampm: 'a.m. / p.m.', h24: '24-hour', military: 'Military', special: 'Special words' };
+function wordChips(host, onChange) {
+  const draw = () => {
+    host.innerHTML = '<div class="wchiprow">' + TW.STYLES.map((st) => '<button class="wchip' + (S.set.styles.includes(st.id) ? ' on' : '') + '" data-ws="' + st.id + '">' + STYLE_SHORT[st.id] + '</button>').join('') + '</div>' +
+      '<button class="wmulti' + (S.set.multiWays ? ' on' : '') + '" title="Show one way or several ways at once"><span class="wmbox"></span>Several ways</button>';
+    $$('.wchip', host).forEach((b) => b.onclick = () => {
+      const id = b.dataset.ws;
+      if (!S.set.multiWays) S.set.styles = [id];
+      else if (S.set.styles.includes(id)) { if (S.set.styles.length > 1) S.set.styles = S.set.styles.filter((x) => x !== id); }
+      else S.set.styles = S.set.styles.concat(id);
+      save(); SFX.play('tap'); draw(); onChange();
+    });
+    $('.wmulti', host).onclick = () => {
+      S.set.multiWays = !S.set.multiWays;
+      if (!S.set.multiWays && S.set.styles.length > 1) S.set.styles = [S.set.styles.includes('pastto') ? 'pastto' : S.set.styles[0]];
+      save(); SFX.play('tap'); draw(); onChange();
+    };
+  };
+  draw();
+  return draw;
+}
+
 /* ---- words / digital / day strip components ---- */
 function wordsHTML(t, styles, opts) {
   styles = styles || S.set.styles;
   const o = Object.assign(wordOpts(), opts || {});
   let s = '';
+  const solo = styles.length === 1;
   TW.STYLES.forEach((st) => {
     if (!styles.includes(st.id)) return;
     const ls = TW.lines(st.id, t, o);
-    s += '<div class="wrow" data-style="' + st.id + '"><span class="wtag">' + st.name + '</span><div class="wlines">' + ls.map((l) => '<div class="wline">' + TW.html(l) + '</div>').join('') + '</div></div>';
+    s += '<div class="wrow' + (solo ? ' solo' : '') + '" data-style="' + st.id + '"><span class="wtag">' + st.name + '</span><div class="wlines">' + ls.map((l) => '<div class="wline">' + TW.html(l) + '</div>').join('') + '</div></div>';
   });
   return s || '<div class="wrow"><div class="wlines"><div class="wline muted">Choose a way to say the time in Clock options.</div></div></div>';
 }

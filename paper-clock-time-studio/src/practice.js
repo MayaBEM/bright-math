@@ -7,6 +7,7 @@ const LEVELS = [
   { n: 5, name: 'Level 5', sub: 'a.m./p.m., 24-hour, elapsed time' }
 ];
 function levelMinutes(level) {
+  if (level === 0) return [0];
   if (level <= 1) return [0, 30];
   if (level === 2) return [0, 15, 30, 45];
   if (level === 3) return Array.from({ length: 12 }, (_, i) => i * 5);
@@ -65,7 +66,9 @@ function explainRead(t) {
   return s;
 }
 function wordsFeedback(t) {
-  return '<div class="fbwords">' + wordsHTML(t, S.set.styles.filter((x) => x !== 'military' && x !== 'h24' && x !== 'ampm' && x !== 'special')) + '</div>';
+  let st = S.set.styles.filter((x) => x !== 'military' && x !== 'h24' && x !== 'ampm' && x !== 'special');
+  if (!st.length) st = ['pastto'];
+  return '<div class="fbwords">' + wordsHTML(t, st) + '</div>';
 }
 function miniClock(host, t, extra) {
   const c = new PaperClock(host, clockOpts(Object.assign({ mini: true }, extra || {})));
@@ -248,18 +251,44 @@ function explainConvert(q) {
   return '<p>Hours 13 to 23 are p.m. <b>Take away 12</b>: ' + hr + ' − 12 = ' + p + '. So ' + d24 + ' = ' + d12 + '.</p>';
 }
 
+/* ===== MINI TESTS (one for each lesson) ===== */
+const CORE4 = [['read', 3], ['set', 3], ['words', 2], ['match', 2]];
+const TESTS = {
+  oclock: { lv: 0, mix: CORE4 }, half: { lv: 1, mix: CORE4 }, quarters: { lv: 2, mix: CORE4 },
+  five: { lv: 3, mix: CORE4 }, one: { lv: 4, mix: CORE4 },
+  ampm: { lv: 5, mix: [['ampm', 7], ['myday', 3]] },
+  h24: { lv: 5, mix: [['convert', 8], ['ampm', 2]] },
+  elapsed: { lv: 5, mix: [['elapsed', 4, 3], ['elapsed', 6, 5]] }
+};
+function buildTest(id) {
+  const T = TESTS[id], qs = [];
+  T.mix.forEach(([type, n, lv]) => {
+    for (let i = 0; i < n; i++) {
+      let q, g = 0; const L = lv != null ? lv : T.lv;
+      do { q = genQ(type, L); g++; } while (g < 30 && qs.some((x) => JSON.stringify(x) === JSON.stringify(Object.assign({}, q, { lv: L }))));
+      q.lv = L; qs.push(q);
+    }
+  });
+  return shuffle(qs);
+}
+let QUIZ_TEST = false;
+
 /* ===== PRACTICE MENU ===== */
 SCREENS.practice = (root, p) => {
-  if (p.autostart) { S.set.level = p.level || S.set.level; save(); setTimeout(() => go('quiz', { type: p.autostart, level: p.level || S.set.level }), 0); return {}; }
+  if (p.autostart) { S.set.level = p.level || S.set.level; save(); setTimeout(() => go('quiz', { type: p.autostart, level: p.level || S.set.level, lesson: p.lesson }), 0); return {}; }
   const types = Object.keys(QT).filter((k) => S.set.types[k]);
   const mist = S.prog.mistakes.length;
   root.innerHTML = '<div class="practice"><div class="pagehead"><h2 class="ptitle">Practice</h2><p>Choose a level, then choose a kind of question. ' + S.set.qCount + ' questions in each round.</p></div>' +
     '<div class="levels">' + LEVELS.map((l) => '<button class="lvl' + (S.set.level === l.n ? ' on' : '') + '" data-l="' + l.n + '"><b>' + l.name + '</b><small>' + l.sub + '</small></button>').join('') + '</div>' +
     '<div class="qgrid">' + types.map((k) => '<button class="qcard paper" data-t="' + k + '"><span class="qic">' + QT_ICON[k] + '</span><b>' + QT[k].name + '</b><small>' + QT[k].desc + '</small></button>').join('') +
     '<button class="qcard paper mixed" data-t="mixed"><span class="qic">' + QT_ICON.read + '</span><b>Mixed round</b><small>A bit of everything.</small></button></div>' +
-    (mist ? '<div class="fixrow"><button class="btn orange" id="fixBtn">Fix my mistakes (' + mist + ')</button></div>' : '') + '</div>';
+    (mist ? '<div class="fixrow"><button class="btn orange" id="fixBtn">Fix my mistakes (' + mist + ')</button></div>' : '') +
+    '<div class="testsec"><h3 class="ptitle small2">Mini tests</h3><p>One short test for each lesson. The answers come at the end.</p><div class="testgrid">' +
+    LESSONS.map((l, i) => { const b = S.prog.tests[l.id]; return '<button class="testbtn" data-test="' + l.id + '"><span class="tnum">' + (i + 1) + '</span><b>' + l.title + '</b>' + (b ? '<em>Best: ' + b.best + ' / ' + b.total + '</em>' : '<em>Not taken yet</em>') + '</button>'; }).join('') +
+    '</div></div></div>';
   $$('.lvl', root).forEach((b) => b.onclick = () => { S.set.level = +b.dataset.l; save(); $$('.lvl', root).forEach((x) => x.classList.toggle('on', x === b)); SFX.play('tap'); });
   $$('.qcard', root).forEach((b) => b.onclick = () => { SFX.play('tap'); go('quiz', { type: b.dataset.t, level: S.set.level }); });
+  $$('.testbtn', root).forEach((b) => b.onclick = () => { SFX.play('tap'); go('quiz', { test: b.dataset.test }); });
   if ($('#fixBtn', root)) $('#fixBtn', root).onclick = () => { SFX.play('tap'); go('quiz', { fix: true, level: S.set.level }); };
 };
 
@@ -268,7 +297,11 @@ SCREENS.quiz = (root, p) => {
   const level = p.level || S.set.level;
   const enabled = Object.keys(QT).filter((k) => S.set.types[k]);
   let queue = [];
-  if (p.fix) queue = S.prog.mistakes.slice(0, S.set.qCount).map((x) => Object.assign({}, x, { fixing: true }));
+  const isTest = !!p.test;
+  const lessonOf = (id) => LESSONS.find((l) => l.id === id);
+  QUIZ_TEST = isTest;
+  if (isTest) queue = buildTest(p.test);
+  else if (p.fix) queue = S.prog.mistakes.slice(0, S.set.qCount).map((x) => Object.assign({}, x, { fixing: true }));
   else for (let i = 0; i < S.set.qCount; i++) {
     const type = p.type === 'mixed' ? pick(enabled.length ? enabled : Object.keys(QT)) : p.type;
     let q, g = 0;
@@ -276,15 +309,27 @@ SCREENS.quiz = (root, p) => {
     queue.push(q);
   }
   const total = queue.length;
-  let idx = 0, score = 0, wrongs = [], timers = [];
-  $('#tbTitle').textContent = p.fix ? 'Fix my mistakes' : (p.type === 'mixed' ? 'Mixed round' : QT[p.type].name) + ' · Level ' + level;
-  root.innerHTML = '<div class="quiz"><div class="qtop"><div class="qprog">' + queue.map(() => '<i></i>').join('') + '</div><div class="qcount"></div></div>' +
+  let idx = 0, score = 0, wrongs = [], timers = [], record = [];
+  $('#tbTitle').textContent = isTest ? 'Mini test: ' + lessonOf(p.test).title : p.fix ? 'Fix my mistakes' : (p.type === 'mixed' ? 'Mixed round' : QT[p.type].name) + ' · Level ' + level;
+  root.innerHTML = '<div class="quiz' + (isTest ? ' testmode' : '') + '"><div class="qtop"><div class="qprog">' + queue.map(() => '<i></i>').join('') + '</div><div class="qcount"></div></div>' +
     '<div class="qbody"><div class="qmain card paper"></div><div class="qside">' + helperHTML('Let\'s go!', 'happy') + '</div></div></div>';
   const main = $('.qmain', root);
   const prog = $$('.qprog i', root);
   const finishQ = (ok, explain, extraHTML) => {
-    prog[idx].classList.add(ok ? 'ok' : 'no');
     const q = queue[idx];
+    if (isTest) {
+      record.push({ q, ok, explain, extra: extraHTML || '' });
+      if (ok) score++;
+      else { const clean = Object.assign({}, q); delete clean.lv; if (!S.prog.mistakes.some((x) => JSON.stringify(x) === JSON.stringify(clean))) { S.prog.mistakes.unshift(clean); S.prog.mistakes = S.prog.mistakes.slice(0, 40); } }
+      prog[idx].classList.add('done'); const pd = prog[idx]; pd.classList.add('popd');
+      main.dataset.locked = '1'; SFX.play('pop');
+      setHelper(root, pick(['Answer saved!', 'Got it! Next one.', 'Saved! Keep going.']), 'idle');
+      const saved = h('div', { class: 'savedtag' }, 'Answer saved');
+      ($('.qwork', main) || main).appendChild(saved);
+      timers.push(setTimeout(() => { idx++; if (idx < total) show(); else endTest(); }, 750));
+      return;
+    }
+    prog[idx].classList.add(ok ? 'ok' : 'no');
     if (ok) {
       score++; SFX.play('correct');
       const praise = pick(['Great job!', 'Brilliant!', 'You got it!', 'Super!', 'Well done!', 'Fantastic!']);
@@ -316,8 +361,8 @@ SCREENS.quiz = (root, p) => {
     $('.qcount', root).textContent = 'Question ' + (idx + 1) + ' of ' + total;
     prog.forEach((x, i) => x.classList.toggle('cur', i === idx));
     const q = queue[idx];
-    setHelper(root, QT[q.type].desc, 'idle');
-    RENDER[q.type](q, main, finishQ, level);
+    setHelper(root, isTest ? 'Mini test: do your best! The answers come at the end.' : QT[q.type].desc, 'idle');
+    RENDER[q.type](q, main, finishQ, q.lv != null ? q.lv : level);
   };
   const end = () => {
     const pct = total ? score / total : 0;
@@ -329,16 +374,46 @@ SCREENS.quiz = (root, p) => {
     main.innerHTML = '<div class="endcard"><h2>' + (pct >= 0.9 ? 'Amazing work!' : pct >= 0.6 ? 'Great job!' : 'Good effort!') + '</h2>' +
       '<div class="endstars">' + [1, 2, 3].map((i) => '<svg viewBox="0 0 100 100" class="' + (i <= stars ? 'on' : '') + '" style="animation-delay:' + (i * 0.25) + 's"><path d="M50 6 L62 36 L94 38 L69 58 L78 90 L50 72 L22 90 L31 58 L6 38 L38 36Z"/></svg>').join('') + '</div>' +
       '<p class="endscore"><b>' + score + '</b> out of <b>' + total + '</b> correct</p>' +
-      '<div class="endbtns"><button class="btn yellow" id="again">Play again</button>' + (S.prog.mistakes.length ? '<button class="btn orange" id="fixNow">Fix my mistakes (' + S.prog.mistakes.length + ')</button>' : '') + '<button class="btn white" id="menu">Practice menu</button></div></div>';
+      '<div class="endbtns">' + (p.lesson && TESTS[p.lesson] ? '<button class="btn green" id="toTest">Take the mini test</button>' : '') + '<button class="btn yellow" id="again">Play again</button>' + (S.prog.mistakes.length ? '<button class="btn orange" id="fixNow">Fix my mistakes (' + S.prog.mistakes.length + ')</button>' : '') + '<button class="btn white" id="menu">Practice menu</button></div></div>';
     setHelper(root, 'You earned ' + stars + (stars === 1 ? ' star' : ' stars') + '!', 'happy');
     setTimeout(() => { starBurst($('.endstars', main), stars); addStars(stars); }, 600);
     $('#again', main).onclick = () => { SFX.play('tap'); go('quiz', p); };
+    if ($('#toTest', main)) $('#toTest', main).onclick = () => { SFX.play('tap'); go('quiz', { test: p.lesson }); };
     if ($('#fixNow', main)) $('#fixNow', main).onclick = () => { SFX.play('tap'); go('quiz', { fix: true, level }); };
     $('#menu', main).onclick = () => { SFX.play('tap'); go('practice'); };
   };
+  const endTest = () => {
+    const L = lessonOf(p.test);
+    const pct = total ? score / total : 0;
+    const stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
+    const prev = S.prog.tests[p.test];
+    S.prog.tests[p.test] = { best: Math.max(score, prev ? prev.best : 0), total, last: score };
+    S.prog.results.unshift({ type: 'test:' + p.test, level: TESTS[p.test].lv, score, total, date: new Date().toISOString() });
+    S.prog.results = S.prog.results.slice(0, 300); save();
+    SFX.play('fanfare'); confetti(50);
+    prog.forEach((x, i) => { x.classList.remove('done', 'cur'); x.classList.add(record[i] && record[i].ok ? 'ok' : 'no'); });
+    $('.qcount', root).textContent = 'Results';
+    let rev = '<div class="review"><h3>Check your answers</h3>';
+    record.forEach((r, i) => {
+      rev += '<details class="rv ' + (r.ok ? 'ok' : 'no') + '"' + (r.ok ? '' : ' open') + '><summary><span class="rvn">' + (i + 1) + '</span><span class="rvt">' + QT[r.q.type].name + '</span><span class="rvm">' + (r.ok ? 'CORRECT' : 'NOT QUITE') + '</span></summary><div class="rvb">' + r.extra + r.explain + '</div></details>';
+    });
+    rev += '</div>';
+    main.innerHTML = '<div class="endcard"><h2>' + (pct >= 0.9 ? 'Test star!' : pct >= 0.6 ? 'Well done!' : 'Good try!') + '</h2><p class="tsub">Mini test: ' + L.title + '</p>' +
+      '<div class="endstars">' + [1, 2, 3].map((i) => '<svg viewBox="0 0 100 100" class="' + (i <= stars ? 'on' : '') + '" style="animation-delay:' + (i * 0.25) + 's"><path d="M50 6 L62 36 L94 38 L69 58 L78 90 L50 72 L22 90 L31 58 L6 38 L38 36Z"/></svg>').join('') + '</div>' +
+      '<p class="endscore"><b>' + score + '</b> out of <b>' + total + '</b> correct</p>' +
+      (score < total ? '<p class="tsub">Practise again: <b>' + Array.from(new Set(record.filter((r) => !r.ok).map((r) => QT[r.q.type].name))).join(', ') + '</b></p>' : '') +
+      '<div class="endbtns"><button class="btn green" id="prac">Practise this lesson</button><button class="btn yellow" id="retest">Try the test again</button><button class="btn white" id="les">Lessons</button></div></div>' + rev;
+    $$('.fbclock', main).forEach((hst) => miniClock(hst, +hst.dataset.t, { minuteNums: true }));
+    $$('.rv', main).forEach((el, i) => { if (record[i] && el.querySelector('.daystrip')) updateDayStrip(el, record[i].q.t); });
+    setHelper(root, 'You earned ' + stars + (stars === 1 ? ' star' : ' stars') + '!', 'happy');
+    setTimeout(() => { starBurst($('.endstars', main), stars); addStars(stars); }, 600);
+    $('#prac', main).onclick = () => { SFX.play('tap'); go('quiz', { type: L.practice, level: L.level, lesson: L.id }); };
+    $('#retest', main).onclick = () => { SFX.play('tap'); go('quiz', { test: p.test }); };
+    $('#les', main).onclick = () => { SFX.play('tap'); go('lessons'); };
+  };
   if (!total) { main.innerHTML = '<div class="endcard"><h2>No mistakes to fix!</h2><button class="btn yellow" onclick="go(\'practice\')">Practice menu</button></div>'; return {}; }
   show();
-  return { q: () => queue[idx], destroy() { timers.forEach(clearTimeout); }, onOptions() { /* options apply from next question */ } };
+  return { q: () => queue[idx], isTest, destroy() { timers.forEach(clearTimeout); QUIZ_TEST = false; }, onOptions() { /* options apply from next question */ } };
 };
 
 /* ===== RENDERERS ===== */
@@ -554,10 +629,12 @@ const RENDER = {
       area.dataset.locked = '1'; $('#chk', area).disabled = true;
       let orderOK = true;
       $$('.dayslot', area).forEach((s) => { const ok = s.querySelector('.dcard').dataset.i === s.dataset.pos; s.classList.add(ok ? 'right' : 'wrong'); if (!ok) orderOK = false; });
-      SFX.play(orderOK ? 'correct' : 'wrong');
-      setHelper(area.closest('.quiz'), orderOK ? 'Yes! That is the right order.' : 'Not quite. Look at the times. Morning comes first!', orderOK ? 'happy' : 'think');
+      if (!QUIZ_TEST) {
+        SFX.play(orderOK ? 'correct' : 'wrong');
+        setHelper(area.closest('.quiz'), orderOK ? 'Yes! That is the right order.' : 'Not quite. Look at the times. Morning comes first!', orderOK ? 'happy' : 'think');
+      }
       const it = q.items[q.setIdx];
-      const part2 = h('div', { class: 'daypart2' }, (orderOK ? '' : '<p class="small"><b>The right order:</b> ' + q.items.map((x) => TW.esc(sent(x))).join(' → ') + '</p>') +
+      const part2 = h('div', { class: 'daypart2' }, (orderOK || QUIZ_TEST ? '' : '<p class="small"><b>The right order:</b> ' + q.items.map((x) => TW.esc(sent(x))).join(' → ') + '</p>') +
         '<h2 class="qq">Now set the clock: <b class="target">' + TW.esc(sent(it)) + '</b></h2><div class="qclock"></div><div class="qbtns"><button class="btn green" id="chk2">Check the clock</button></div>');
       area.appendChild(part2);
       const c = new PaperClock($('.qclock', part2), clockOpts({ interactive: true, snap: level <= 3 ? 5 : 1 }));

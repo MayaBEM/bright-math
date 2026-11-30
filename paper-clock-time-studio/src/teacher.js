@@ -50,7 +50,7 @@ SCREENS.teacher = (root) => {
       $$('[data-game]', body).forEach((c) => c.onchange = () => { S.set.games[c.dataset.game] = c.checked; save(); });
     } else if (tab === 'results') {
       const R = S.prog.results;
-      const name = (t) => t === 'fix' ? 'Fix my mistakes' : t === 'mixed' ? 'Mixed round' : t.startsWith('game:') ? { cuckoo: 'Cuckoo Clock Race', tom: 'What Time Is Tom?', bingo: 'Time Bingo' }[t.slice(5)] : (QT[t] ? QT[t].name : t);
+      const name = (t) => t.startsWith('test:') ? 'Mini test: ' + ((LESSONS.find((l) => l.id === t.slice(5)) || {}).title || '') : t === 'fix' ? 'Fix my mistakes' : t === 'mixed' ? 'Mixed round' : t.startsWith('game:') ? { cuckoo: 'Cuckoo Clock Race', tom: 'What Time Is Tom?', bingo: 'Time Bingo' }[t.slice(5)] : (QT[t] ? QT[t].name : t);
       const by = {};
       R.forEach((r) => { if (r.type.startsWith('game:')) return; const k = name(r.type); by[k] = by[k] || { s: 0, t: 0, n: 0 }; by[k].s += r.score; by[k].t += r.total; by[k].n++; });
       body.innerHTML = '<h3>Summary</h3>' + (Object.keys(by).length ? '<table class="rtable"><tr><th>Practice</th><th>Rounds</th><th>Correct</th></tr>' + Object.keys(by).map((k) => '<tr><td>' + k + '</td><td>' + by[k].n + '</td><td><span class="pbar"><i style="width:' + Math.round(by[k].s / by[k].t * 100) + '%"></i></span> ' + Math.round(by[k].s / by[k].t * 100) + '%</td></tr>').join('') + '</table>' : '<p class="muted">No practice rounds yet.</p>') +

@@ -215,7 +215,7 @@ const ok = (cond, what) => { if (cond) passes++; else { fails++; console.log('FA
       case 'elapsed': {
         const c = await ev((qq) => { const lab = (t) => TW.digital12(t) + (S.set.level >= 5 || qq.lvl >= 5 ? ' ' + TW.ampm(t) : ''); return qq.kind === 'dur' ? TW.dur(qq.d) : null; }, q);
         if (c) await p.locator('.opt', { hasText: new RegExp('^' + c + '$') }).click();
-        else { const want = await ev(() => document.querySelector('.feedback') ? '' : ''); const texts = await p.locator('.opt').allTextContents(); const lvl = await ev(() => document.querySelector('#tbTitle').textContent.match(/Level (\d)/)[1]); const target = await ev(({ qq, lv }) => { const ans = qq.kind === 'end' ? qq.s + qq.d : qq.s; return TW.digital12(ans) + (+lv >= 5 ? ' ' + TW.ampm(ans) : ''); }, { qq: q, lv: lvl }); await p.locator('.opt', { hasText: new RegExp('^' + target.replace(/\./g, '\\.') + '$') }).click(); }
+        else { const want = await ev(() => document.querySelector('.feedback') ? '' : ''); const texts = await p.locator('.opt').allTextContents(); const lvl = q.lv != null ? q.lv : await ev(() => document.querySelector('#tbTitle').textContent.match(/Level (\d)/)[1]); const target = await ev(({ qq, lv }) => { const ans = qq.kind === 'end' ? qq.s + qq.d : qq.s; return TW.digital12(ans) + (+lv >= 5 ? ' ' + TW.ampm(ans) : ''); }, { qq: q, lv: lvl }); await p.locator('.opt', { hasText: new RegExp('^' + target.replace(/\./g, '\\.') + '$') }).click(); }
         break;
       }
       case 'myday': {
@@ -226,6 +226,7 @@ const ok = (cond, what) => { if (cond) passes++; else { fails++; console.log('FA
       }
     }
     await wait(120);
+    if (await ev(() => !!(CUR && CUR.isTest))) return true;
     const good = await ev(() => !!document.querySelector('.feedback.ok'));
     return good;
   };
@@ -244,6 +245,36 @@ const ok = (cond, what) => { if (cond) passes++; else { fails++; console.log('FA
     ok(end && end.startsWith('5 out of 5'), 'round end ' + type + ' L' + lvl + ': ' + end);
   }
   console.log('practice: 8 types x 5 levels x 5 questions answered correctly');
+
+  /* mini tests: one for each lesson, answers only at the end */
+  const testIds = await ev(() => Object.keys(TESTS));
+  for (const id of testIds) {
+    await ev((t) => go('quiz', { test: t }), id); await wait(250);
+    const n = await ev(() => document.querySelectorAll('.qprog i').length);
+    for (let k = 0; k < n; k++) {
+      if (k === 0 && id === 'five') {
+        const q = await ev(() => CUR.q());
+        if (q.type === 'read') { const want = await ev((t) => timeText(t), q.t); const opts = await p.locator('.opt').allTextContents(); await p.locator('.opt').nth(opts.findIndex((o) => o !== want)).click(); }
+        else if (q.type === 'set') { await ev((t) => document.querySelector('.qclock').__clock.setTime((t + 60) % 720), q.t); await p.click('#chk'); }
+        else if (q.type === 'words') { await p.locator('.wtray .tile').first().click(); await p.click('#chk'); }
+        else { await p.click('.mbank .dcard[data-kind="d"][data-i="1"]'); await p.click('.dslot[data-kind="d"][data-row="0"]'); await p.click('.mbank .dcard[data-kind="d"][data-i="0"]'); await p.click('.dslot[data-kind="d"][data-row="1"]'); for (let i = 2; i < 4; i++) { if (await p.locator('.mbank .dcard[data-kind="d"][data-i="' + i + '"]').count()) { await p.click('.mbank .dcard[data-kind="d"][data-i="' + i + '"]'); await p.click('.dslot[data-kind="d"][data-row="' + i + '"]'); } } for (let i = 0; i < 4; i++) { if (await p.locator('.mbank .dcard[data-kind="w"][data-i="' + i + '"]').count()) { await p.click('.mbank .dcard[data-kind="w"][data-i="' + i + '"]'); await p.click('.dslot[data-kind="w"][data-row="' + i + '"]'); } } await p.click('#chk'); }
+        await wait(100);
+        ok(await ev(() => !document.querySelector('.feedback') && !!document.querySelector('.savedtag')), 'mini test: no answer shown during the test');
+      } else {
+        await answerCorrect();
+      }
+      await wait(850);
+    }
+    const sc = await ev(() => document.querySelector('.endscore') && document.querySelector('.endscore').textContent);
+    const want = id === 'five' ? (n - 1) + ' out of ' + n : n + ' out of ' + n;
+    ok(sc && sc.startsWith(want), 'mini test ' + id + ' result: ' + sc + ' (want ' + want + ')');
+    ok(await ev((m) => document.querySelectorAll('.rv').length === m, n), 'mini test ' + id + ' reviews every question');
+    if (id === 'five') {
+      ok(await ev(() => !!document.querySelector('.rv.no') && document.querySelector('.rv.no').open), 'mini test: the wrong answer is open in the review');
+      ok(await ev(() => S.prog.tests.five && S.prog.tests.five.total === 10), 'mini test score saved');
+    }
+  }
+  console.log('mini tests: ' + testIds.length + ' tests taken');
 
   /* wrong answers are marked and go to Fix my mistakes */
   await ev(() => { S.prog.mistakes = []; go('quiz', { type: 'read', level: 3 }); });

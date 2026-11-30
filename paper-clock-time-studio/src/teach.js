@@ -15,7 +15,7 @@ function clockBoard(root, o) {
     '</div>' +
     '<div class="side">' +
     '<div class="card paper digicard"><div class="digihost' + (showD && showA ? '' : ' hide') + '"></div><div class="stripcard' + (S.set.dayStrip ? '' : ' hide') + '">' + dayStripHTML() + '</div></div>' +
-    (o.words ? '<div class="card paper wordcard"><div class="wordhost"></div></div>' : '') +
+    (o.words ? '<div class="card paper wordcard"><div class="wchips"></div><div class="wordhost"></div></div>' : '') +
     '<div class="extra"></div>' +
     '</div></div>';
   $('.sgear.g1', root).appendChild(gearSVG(40, 10, '#FFD23F'));
@@ -64,7 +64,9 @@ function clockBoard(root, o) {
     $('.stripcard', root).classList.toggle('hide', !S.set.dayStrip);
     $('.digicard', root).classList.toggle('hide', !(showD2 && showA2) && !S.set.dayStrip);
     clock.setTime(keep); B.update(keep, true);
+    if (B.drawChips) B.drawChips();
   };
+  if (o.words) B.drawChips = wordChips($('.wchips', root), () => { B.update(B.t, true); });
   B.quiet = true; clock.setTime(o.t); B.update(o.t, true); B.quiet = false;
   return B;
 }
@@ -346,8 +348,8 @@ function timelineHTML(s, e, stage, opts) {
 }
 
 SCREENS.lessons = (root) => {
-  root.innerHTML = '<div class="lessons"><div class="pagehead"><h2 class="ptitle">Lessons</h2><p>Short step-by-step lessons. Each one ends with a try-it step.</p></div><div class="lgrid">' +
-    LESSONS.map((l, i) => '<button class="lcard paper" data-i="' + i + '"><span class="lnum">' + (i + 1) + '</span>' + ART.icon(l.icon) + '<b>' + l.title + '</b><small>Level ' + l.level + '</small>' + (S.prog.seen['lesson_' + l.id] ? '<span class="done">Done</span>' : '') + '</button>').join('') + '</div></div>';
+  root.innerHTML = '<div class="lessons"><div class="pagehead"><h2 class="ptitle">Lessons</h2><p>Short step-by-step lessons. Each one ends with a try-it step, practice and a mini test.</p></div><div class="lgrid">' +
+    LESSONS.map((l, i) => '<button class="lcard paper" data-i="' + i + '"><span class="lnum">' + (i + 1) + '</span>' + ART.icon(l.icon) + '<b>' + l.title + '</b><small>Level ' + l.level + (S.prog.tests && S.prog.tests[l.id] ? ' · Test: ' + S.prog.tests[l.id].best + '/' + S.prog.tests[l.id].total : '') + '</small>' + (S.prog.seen['lesson_' + l.id] ? '<span class="done">Done</span>' : '') + '</button>').join('') + '</div></div>';
   $$('.lcard', root).forEach((b) => b.onclick = () => { SFX.play('tap'); go('lesson', { i: +b.dataset.i }); });
 };
 
@@ -366,7 +368,7 @@ SCREENS.lesson = (root, p) => {
   const ex = $('.extra', root);
   $('.side', root).insertBefore(ex, $('.digicard', root));
   ex.innerHTML = '<div class="card paper lstep"><div class="lsay"><div class="lchar"></div><div class="lsteptext"></div></div><div class="lpic"></div><div class="ltl"></div><div class="ltry"></div></div>' +
-    '<div class="lnav"><button class="btn white" id="lBack">Back</button><div class="ldots">' + L.steps.map(() => '<i></i>').join('') + '</div><button class="btn yellow" id="lNext">Next</button></div>';
+    '<div class="lnav"><button class="btn white" id="lBack">Back</button><div class="ldots">' + L.steps.map(() => '<i></i>').join('') + '</div><div class="lnavr"><button class="btn green hide" id="lTest">Mini test</button><button class="btn yellow" id="lNext">Next</button></div></div>';
   let tryDone = false;
   const show = (i) => {
     step = i; tryDone = false;
@@ -375,6 +377,7 @@ SCREENS.lesson = (root, p) => {
     $$('.ldots i', root).forEach((d, j) => d.classList.toggle('on', j <= i));
     $('#lBack', root).disabled = i === 0;
     $('#lNext', root).textContent = i === L.steps.length - 1 ? 'Practise now' : 'Next';
+    $('#lTest', root).classList.toggle('hide', i !== L.steps.length - 1);
     $('.lsteptext', root).innerHTML = fillTpl(s.text);
     $('.lchar', root).innerHTML = ART.character(S.set.character, s.try != null ? 'think' : (i === 0 ? 'happy' : 'idle'));
     $('.lstep', root).classList.remove('stepin'); void $('.lstep', root).offsetWidth; $('.lstep', root).classList.add('stepin');
@@ -390,9 +393,10 @@ SCREENS.lesson = (root, p) => {
     if (s.try != null) {
       B.clock.o.locked = false;
       B.clock.o.snap = L.level <= 3 ? 5 : 1;
-      const start = (s.try + 300) % 720;
+      let start = (s.try + 300) % 720;
+      if (!L.strip && start < 360) start += 720;
       B.clock.setTime(start); B.update(start, true);
-      $('.ltry', root).innerHTML = '<button class="btn green" id="tryCheck">Check my clock</button><span class="tryfb"></span>';
+      $('.ltry', root).innerHTML = '<div class="trytip"><b>How to:</b> drag the long <span class="wm">blue minute hand</span> first. Then check the short <span class="wh">red hour hand</span>.</div><button class="btn green big" id="tryCheck">Check my clock</button><span class="tryfb"></span>';
       $('.wordcard', root).classList.add('hide');
       $('#tryCheck', root).onclick = () => {
         const got = B.clock.getTime();
@@ -415,8 +419,9 @@ SCREENS.lesson = (root, p) => {
   $('#lNext', root).onclick = () => {
     SFX.play('tap');
     if (step < L.steps.length - 1) show(step + 1);
-    else { S.prog.seen['lesson_' + L.id] = 1; save(); go('practice', { autostart: L.practice, level: L.level }); }
+    else { S.prog.seen['lesson_' + L.id] = 1; save(); go('practice', { autostart: L.practice, level: L.level, lesson: L.id }); }
   };
+  $('#lTest', root).onclick = () => { SFX.play('tap'); S.prog.seen['lesson_' + L.id] = 1; save(); go('quiz', { test: L.id }); };
   show(0);
   return {
     board: B,

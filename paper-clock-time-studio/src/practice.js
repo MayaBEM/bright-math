@@ -111,7 +111,8 @@ function elapsedDurations(level) {
   if (level <= 1) return [30, 60, 90, 120, 150, 180];
   if (level === 2) return Array.from({ length: 12 }, (_, i) => (i + 1) * 15);
   if (level === 3) return Array.from({ length: 36 }, (_, i) => (i + 1) * 5).filter((d) => d >= 15);
-  return Array.from({ length: 200 }, (_, i) => i + 6);
+  if (level === 4) return Array.from({ length: 161 }, (_, i) => i + 20);
+  return Array.from({ length: 181 }, (_, i) => i + 60);
 }
 function elapsedParts(s, e) {
   const pts = [s];
@@ -162,7 +163,7 @@ function genQ(type, level) {
     case 'read': return { type, t: randTime(level) };
     case 'set': return { type, t: randTime(level), show: rnd(3) ? 'words' : 'digital' };
     case 'match': {
-      const n = innerWidth < 560 ? 3 : 4, ts = [];
+      const n = (innerWidth < 560 || innerHeight < 820) ? 3 : 4, ts = [];
       let guard = 0;
       while (ts.length < n && guard++ < 200) { const t = randTime(Math.max(level, ts.length < 2 && level === 1 ? 1 : level)); if (!ts.some((x) => x % 720 === t % 720)) ts.push(t); }
       return { type, ts };
@@ -256,10 +257,10 @@ SCREENS.practice = (root, p) => {
     '<div class="levels">' + LEVELS.map((l) => '<button class="lvl' + (S.set.level === l.n ? ' on' : '') + '" data-l="' + l.n + '"><b>' + l.name + '</b><small>' + l.sub + '</small></button>').join('') + '</div>' +
     '<div class="qgrid">' + types.map((k) => '<button class="qcard paper" data-t="' + k + '"><span class="qic">' + QT_ICON[k] + '</span><b>' + QT[k].name + '</b><small>' + QT[k].desc + '</small></button>').join('') +
     '<button class="qcard paper mixed" data-t="mixed"><span class="qic">' + QT_ICON.read + '</span><b>Mixed round</b><small>A bit of everything.</small></button></div>' +
-    '<div class="fixrow"><button class="btn ' + (mist ? 'orange' : 'white') + '" id="fixBtn" ' + (mist ? '' : 'disabled') + '>Fix my mistakes (' + mist + ')</button></div></div>';
+    (mist ? '<div class="fixrow"><button class="btn orange" id="fixBtn">Fix my mistakes (' + mist + ')</button></div>' : '') + '</div>';
   $$('.lvl', root).forEach((b) => b.onclick = () => { S.set.level = +b.dataset.l; save(); $$('.lvl', root).forEach((x) => x.classList.toggle('on', x === b)); SFX.play('tap'); });
   $$('.qcard', root).forEach((b) => b.onclick = () => { SFX.play('tap'); go('quiz', { type: b.dataset.t, level: S.set.level }); });
-  $('#fixBtn', root).onclick = () => { SFX.play('tap'); go('quiz', { fix: true, level: S.set.level }); };
+  if ($('#fixBtn', root)) $('#fixBtn', root).onclick = () => { SFX.play('tap'); go('quiz', { fix: true, level: S.set.level }); };
 };
 
 /* ===== QUIZ RUNNER ===== */
@@ -286,7 +287,8 @@ SCREENS.quiz = (root, p) => {
     const q = queue[idx];
     if (ok) {
       score++; SFX.play('correct');
-      setHelper(root, pick(['Great job!', 'Brilliant!', 'You got it!', 'Super!', 'Well done!', 'Fantastic!']), 'happy');
+      const praise = pick(['Great job!', 'Brilliant!', 'You got it!', 'Super!', 'Well done!', 'Fantastic!']);
+      setHelper(root, praise, 'happy'); cheer(praise);
       if (q.fixing) S.prog.mistakes = S.prog.mistakes.filter((x) => JSON.stringify(Object.assign({}, x, { fixing: true })) !== JSON.stringify(q));
     } else {
       SFX.play('wrong');
@@ -303,6 +305,8 @@ SCREENS.quiz = (root, p) => {
     ($('.qwork', main) || main).appendChild(fb);
     main.dataset.locked = '1';
     $$('.fbclock', fb).forEach((hst) => miniClock(hst, +hst.dataset.t, { minuteNums: true }));
+    if (ok) setTimeout(() => sparkle($('.mark', fb), 10), 30);
+    const pd = prog[idx]; pd.classList.remove('popd'); void pd.offsetWidth; pd.classList.add('popd');
     setTimeout(() => fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
     $('#nextQ', fb).onclick = () => { SFX.play('tap'); idx++; if (idx < total) show(); else end(); };
     $('#nextQ', fb).focus({ preventScroll: true });
@@ -468,6 +472,13 @@ const RENDER = {
     const tx = TW.digital12(q.t);
     area.innerHTML = '<div class="ampmq"><div class="apic">' + ART.icon(a.k) + '</div><div class="aclock"></div></div><h2 class="qq"><b>' + a.who + '</b> ' + a.s + ' <b>' + tx + '</b>.<br>Is it <b>' + tx + ' a.m.</b> or <b>' + tx + ' p.m.</b>?</h2>';
     miniClock($('.aclock', area), q.t);
+    const hintB = h('div', { class: 'qbtns' }, '<button class="btn small white" id="skyHint">Hint: show the sky</button>');
+    area.appendChild(hintB);
+    $('#skyHint', area).onclick = () => {
+      SFX.play('pop');
+      const sk = h('div', { class: 'skyhint' }, skyHTML());
+      $('.ampmq', area).appendChild(sk); updateSky(sk, q.t); hintB.remove();
+    };
     const correct = TW.ampm(q.t);
     const w = h('div', { class: 'opts two' });
     ['a.m.', 'p.m.'].forEach((o) => {

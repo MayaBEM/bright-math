@@ -15,6 +15,7 @@ function go(name, params) {
   $('#tbTitle').textContent = TITLES[name] || '';
   CUR = SCREENS[name](main, params || {}) || {};
   main.scrollTop = 0;
+  $$('.lcard, .qcard, .gcard, .modecard, .lvl, .rchar, .rtheme, .rstk', main).forEach((c, i) => c.style.setProperty('--i', i));
 }
 
 function topbar() {
@@ -112,7 +113,7 @@ SCREENS.home = (root) => {
     '<div class="home">' +
     '<div class="homeL">' +
     '<img class="homelogo" src="' + LOGO + '" alt="Bright EngMath">' +
-    '<div class="titlecard paper"><span class="washi w1"></span><span class="washi w2"></span><h1><span class="t1">Paper Clock</span><span class="t2">Time Studio</span></h1><p>Tell the time with paper clocks, lessons, practice and games.</p></div>' +
+    '<div class="titlecard paper"><span class="washi w1"></span><span class="washi w2"></span><h1><span class="t1">Paper Clock</span><span class="t2">Time Studio</span></h1><p>Tell the time with paper clocks, lessons, practice and games.</p><div class="chips"><span class="chip c1">Kindergarten to Grade 5</span><span class="chip c2">ESL friendly</span><span class="chip c3">12 and 24-hour</span></div></div>' +
     '<div class="homemenu">' +
     [['teach', 'Teach', 'Big clock for the class', 'green'], ['lessons', 'Lessons', 'Step by step', 'red'], ['practice', 'Practice', '8 kinds of questions', 'blue'], ['games', 'Games', 'Cuckoo race, bingo and more', 'orange'], ['rewards', 'Rewards', 'Stickers and designs', 'pink']]
       .map(([k, l, sub, c]) => '<button class="modecard ' + c + '" data-go="' + k + '"><span class="mic">' + MODE_ICONS[k] + '</span><span class="mtx"><b>' + l + '</b><small>' + sub + '</small></span></button>').join('') +
@@ -125,8 +126,8 @@ SCREENS.home = (root) => {
     '<div class="herodigi"></div>' +
     '<div class="herochars"><div class="hc c1">' + ART.character('cat', 'happy') + '</div><div class="hc c2">' + ART.character('bear', 'idle') + '</div><div class="hc c3">' + ART.character('bunny', 'happy') + '</div></div>' +
     '</div></div>';
-  $('.hgear.g1', root).appendChild(gearSVG(40, 10, '#F6B93B'));
-  $('.hgear.g2', root).appendChild(gearSVG(26, 8, '#3E9BD6'));
+  $('.hgear.g1', root).appendChild(gearSVG(40, 10, '#FFD23F'));
+  $('.hgear.g2', root).appendChild(gearSVG(26, 8, '#4DB8FF'));
   const clock = new PaperClock($('.hclock', root), clockOpts({ hourOnly: false, label: 'Clock showing the time now' }));
   const now = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
   let last = -1;
@@ -142,6 +143,8 @@ SCREENS.home = (root) => {
   };
   tickNow();
   const iv = setInterval(tickNow, 2000);
+  const popC = () => { const c = $('.hcuckoo .cuckoo', root); if (!c) return; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); };
+  const iv2 = setInterval(popC, 9000); setTimeout(popC, 1400);
   $$('.modecard', root).forEach((b) => b.onclick = () => { SFX.play('tap'); go(b.dataset.go); });
   $('#homeTeacher').onclick = () => { SFX.play('tap'); askPin(() => go('teacher')); };
   $('#homeFull').onclick = toggleFullscreen;
@@ -149,7 +152,7 @@ SCREENS.home = (root) => {
   muteIcon(); updateStarBadge();
   $('.hcuckoo', root).onclick = () => { const c = $('.hcuckoo .cuckoo', root); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); SFX.play('cuckoo'); };
   $$('.hc', root).forEach((c) => c.onclick = () => { c.classList.remove('jump'); void c.offsetWidth; c.classList.add('jump'); SFX.play('pop'); });
-  return { destroy() { clearInterval(iv); }, onOptions() { clock.set(clockOpts()); clock.setTime(now()); } };
+  return { destroy() { clearInterval(iv); clearInterval(iv2); }, onOptions() { clock.set(clockOpts()); clock.setTime(now()); } };
 };
 
 /* ---------- START ---------- */

@@ -29,12 +29,28 @@ Tool used: Claude (AI coding assistant, Claude Code)
 - Wrote the time-language engine for all 7 ways of saying the time and the British/American options, the lesson texts, question generators, explanations, game logic and the Thai/English teacher tips (Maya to review).
 - Made the sound effects with the Web Audio API (no audio files).
 - Built the automatic checks: every minute 00:00-23:59 for every word style, digital time, a.m./p.m., 24-hour and hand angles; every elapsed-time answer; a Playwright run through every screen, face, toggle, lesson, practice type, level and game; screenshots at laptop, iPad and phone sizes.
-- Embedded Maya's logo and an open-licence font (Fredoka, SIL Open Font License) so the app works offline.
+- Embedded Maya's logo and open-licence fonts (SIL Open Font License) so the app works offline.
 
 ---
+
+## 2026-11-30: Redesign (Maya's request)
+
+### What Maya asked for and decided
+- Redesign so the app looks modern and more fun to play, with a bright, cute theme and more animation.
+- She did not like the old font (Fredoka) and asked for a new one.
+- She chose the **Candy Pop Sticker** theme (cream ground, bubblegum pink, sunny yellow, sky blue, mint, thick black outlines and hard offset shadows) from 4 options.
+- She chose **Baloo 2** (headings) + **Andika** (body text, school-style letters for young readers) from 4 font options.
+- She approved all 11 extra fixes AI suggested (empty space on big screens, buttons off-screen at 1366x768, plain menu cards, still characters, faint hand highlight in lessons, crowded learning face, Level 5 elapsed time too easy, a.m./p.m. picture hint, grey "Fix my mistakes" button, phone layout, Thai tips to be reviewed by Maya).
+- The hour hand stays red and the minute hand stays blue (her earlier decision).
+
+### What AI did
+- Rewrote the whole stylesheet in the chosen theme and fonts; outlined sticker-style clocks, gears and characters.
+- Added animations: screen and card entrances, wiggling buttons, blinking and breathing characters, a friend who pops up to cheer correct answers, sparkles, springy clock hands, numbers that pop as the minute hand passes, flipping digital digits, cuckoo pop on the home screen.
+- Made the 11 fixes and re-ran every check (every minute of the day, every elapsed time, 388 Playwright checks, screenshots at 5 screen sizes).
 
 ## Change log (add a line for each change Maya asks for)
 
 | Date | What changed | Why (if Maya said) | Who decided |
 |---|---|---|---|
 | 2026-11-29 | First full build of the web app (see above) | New product: telling the time, K-5 and ESL | Maya (brief and all design choices); AI (code and drawings) |
+| 2026-11-30 | Redesign: Candy Pop Sticker theme, Baloo 2 + Andika fonts, new animations, 11 fixes | Look modern, more fun, brighter and cuter; old font not wanted | Maya (theme, font, approved fixes); AI (code) |

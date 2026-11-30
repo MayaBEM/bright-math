@@ -18,8 +18,8 @@ function clockBoard(root, o) {
     (o.words ? '<div class="card paper wordcard"><div class="wordhost"></div></div>' : '') +
     '<div class="extra"></div>' +
     '</div></div>';
-  $('.sgear.g1', root).appendChild(gearSVG(40, 10, '#F6B93B'));
-  $('.sgear.g2', root).appendChild(gearSVG(26, 8, '#3E9BD6'));
+  $('.sgear.g1', root).appendChild(gearSVG(40, 10, '#FFD23F'));
+  $('.sgear.g2', root).appendChild(gearSVG(26, 8, '#FF6FA5'));
   let lastHour = null;
   const B = { root, t: o.t };
   const clock = new PaperClock($('.clockhost', root), clockOpts({
@@ -30,8 +30,9 @@ function clockBoard(root, o) {
   B.update = (t, fromClock) => {
     B.t = t;
     if (!fromClock && !clock.anim) clock.setTime(t);
-    const dh = $('.digihost', root); if (dh) dh.innerHTML = digitalHTML(t, S.set.digital24);
-    const bd = $('.bigdigi', root); if (bd) bd.innerHTML = digitalHTML(t, S.set.digital24, true);
+    const dh = $('.digihost', root); if (dh) setDigital(dh, t, S.set.digital24);
+    const bd = $('.bigdigi', root); if (bd) setDigital(bd, t, S.set.digital24, true);
+    if (TW.mm(t) % 5 === 0 && t !== B.lastPop && !B.quiet && fromClock) { clock.popNumber((TW.mm(t) / 5) || 12); B.lastPop = t; }
     const wh = $('.wordhost', root); if (wh) wh.innerHTML = wordsHTML(t, o.styles);
     updateDayStrip(root, t); updateSky(root, t);
     const g1 = $('.sgear.g1 svg', root), g2 = $('.sgear.g2 svg', root);
@@ -80,14 +81,13 @@ SCREENS.teach = (root) => {
       .map(([d, l, c]) => '<button class="btn small ' + (c === 'h' ? 'red' : 'blue') + '" data-step="' + d + '">' + l + '</button>').join('') +
     '</div>' +
     '<div class="typerow"><input id="typeT" class="tin" placeholder="Type a time: 2:45, 14:45, 2:45 pm" aria-label="Type a time"><button class="btn small yellow" id="typeGo">Set</button><button class="btn small white" id="rndT">Random</button><button class="btn small white" id="nowT">Now</button><button class="btn small green" id="runT">Run</button></div>' +
-    '</div>' +
-    '<div class="card paper showcard"><h3>Show me</h3><div class="showbtns">' +
+    '<div class="showrow"><span class="showlbl">Show me</span><div class="showbtns">' +
     '<button class="btn small white" data-show="count5">Count by 5s</button>' +
     '<button class="btn small white" data-show="pastto">Past and to</button>' +
     '<button class="btn small white" data-show="hourslow">Slow hour hand</button>' +
     '<button class="btn small white" data-show="pm24">1 p.m. = 13:00</button>' +
     '<button class="btn small white" data-show="elapsed">How long?</button>' +
-    '</div></div>';
+    '</div></div></div>';
   let busy = false, runIv = null;
   const stopRun = () => { if (runIv) { clearInterval(runIv); runIv = null; $('#runT', root).textContent = 'Run'; } };
   $$('[data-step]', root).forEach((b) => b.onclick = () => {
@@ -360,7 +360,7 @@ SCREENS.lesson = (root, p) => {
   const B = clockBoard($('.lb', root), { t: L.steps[0].t || 0, interactive: false, help: '' });
   const ex = $('.extra', root);
   $('.side', root).insertBefore(ex, $('.digicard', root));
-  ex.innerHTML = '<div class="card paper lstep"><div class="lsteptext"></div><div class="lpic"></div><div class="ltl"></div><div class="ltry"></div></div>' +
+  ex.innerHTML = '<div class="card paper lstep"><div class="lsay"><div class="lchar"></div><div class="lsteptext"></div></div><div class="lpic"></div><div class="ltl"></div><div class="ltry"></div></div>' +
     '<div class="lnav"><button class="btn white" id="lBack">Back</button><div class="ldots">' + L.steps.map(() => '<i></i>').join('') + '</div><button class="btn yellow" id="lNext">Next</button></div>';
   let tryDone = false;
   const show = (i) => {
@@ -371,11 +371,14 @@ SCREENS.lesson = (root, p) => {
     $('#lBack', root).disabled = i === 0;
     $('#lNext', root).textContent = i === L.steps.length - 1 ? 'Practise now' : 'Next';
     $('.lsteptext', root).innerHTML = fillTpl(s.text);
+    $('.lchar', root).innerHTML = ART.character(S.set.character, s.try != null ? 'think' : (i === 0 ? 'happy' : 'idle'));
+    $('.lstep', root).classList.remove('stepin'); void $('.lstep', root).offsetWidth; $('.lstep', root).classList.add('stepin');
     $('.lpic', root).innerHTML = s.pic ? ART.icon(s.pic) : '';
     $('.ltl', root).innerHTML = s.tl ? timelineHTML(s.tl[0], s.tl[1], s.tl[2]) : '';
     $('.ltry', root).innerHTML = '';
     B.clock.hourG.classList.toggle('hl', s.hl === 'h');
     B.clock.minG.classList.toggle('hl', s.hl === 'm');
+    B.clock.svg.classList.toggle('hlmode', !!s.hl);
     B.clock.set({ interactive: false });
     B.clock.o.locked = true;
     setHelper(root, '', 'idle'); $('.stagehelp', root).classList.add('hide');
@@ -390,8 +393,8 @@ SCREENS.lesson = (root, p) => {
         const got = B.clock.getTime();
         const ok = (got % 720) === (s.try % 720) && (S.set.geared || B.clock.hourHandOK(s.try));
         const fb = $('.tryfb', root);
-        if (ok) { fb.innerHTML = '<b class="okmark">Correct!</b>'; SFX.play('correct'); tryDone = true; B.clock.o.locked = true; $('.wordcard', root).classList.remove('hide'); B.update(got, true); confetti(24); }
-        else { fb.innerHTML = '<b class="nomark">Not yet.</b> Look at the ' + ((got % 60) !== (s.try % 60) ? '<b class="wm">minute hand</b>' : '<b class="wh">hour hand</b>') + ' again.'; SFX.play('wrong'); }
+        if (ok) { fb.innerHTML = '<b class="okmark">Correct!</b>'; SFX.play('correct'); $('.lchar', root).innerHTML = ART.character(S.set.character, 'happy'); cheer('You did it!'); tryDone = true; B.clock.o.locked = true; $('.wordcard', root).classList.remove('hide'); B.update(got, true); confetti(24); }
+        else { $('.lchar', root).innerHTML = ART.character(S.set.character, 'think'); fb.innerHTML = '<b class="nomark">Not yet.</b> Look at the ' + ((got % 60) !== (s.try % 60) ? '<b class="wm">minute hand</b>' : '<b class="wh">hour hand</b>') + ' again.'; SFX.play('wrong'); }
       };
       return;
     }

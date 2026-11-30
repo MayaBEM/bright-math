@@ -6,6 +6,7 @@ function el(tag, attrs, parent) {
   if (parent) parent.appendChild(e);
   return e;
 }
+const INK = '#231A15';
 const COL = { hour: '#E0412F', hourLight: '#F26A57', hourDark: '#A82A1E', min: '#2C6FD1', minLight: '#4C8FEA', minDark: '#1D4E99', ink: '#2E2622', part: '#C77A00' };
 
 const THEMES = [
@@ -83,19 +84,20 @@ class PaperClock {
     const s = this.svg; while (s.firstChild) s.removeChild(s.firstChild);
     const th = this.theme(), o = this.o;
     const g = el('g', {}, s);
-    el('circle', { cx: 4, cy: 7, r: 110, fill: 'rgba(70,45,20,.20)' }, g);
-    el('path', { d: scallopPath(112, 104, 28), fill: th.scallop }, g);
-    el('path', { d: scallopPath(112, 104, 28), fill: 'url(#paperTex)', opacity: 0.5 }, g);
+    el('path', { d: scallopPath(112, 104, 28), fill: INK, transform: 'translate(5 7)' }, g);
+    el('path', { d: scallopPath(112, 104, 28), fill: th.scallop, stroke: INK, 'stroke-width': o.mini ? 3 : 2.4, 'stroke-linejoin': 'round' }, g);
+    el('path', { d: scallopPath(112, 104, 28), fill: 'url(#paperTex)', opacity: 0.3 }, g);
     el('circle', { cx: 1.5, cy: 3, r: 100, fill: 'rgba(60,40,20,.18)' }, g);
     el('circle', { r: 100, fill: th.ring }, g);
     if (th.stripes) {
       for (let i = 0; i < 24; i += 2) el('path', { d: arcPath(100, i * 15, i * 15 + 15), fill: '#FFAA45', opacity: 0.55 }, g);
       el('circle', { r: 100, fill: 'none', stroke: th.scallop, 'stroke-width': 1 }, g);
     }
-    el('circle', { r: 100, fill: 'url(#paperTex)', opacity: 0.55 }, g);
+    el('circle', { r: 100, fill: 'url(#paperTex)', opacity: 0.3 }, g);
+    el('circle', { r: 100, fill: 'none', stroke: INK, 'stroke-width': 1.6 }, g);
     const showMinNums = o.face === 'minutes' || o.minuteNums;
     const faceR = 89;
-    el('circle', { cx: 1, cy: 2.5, r: faceR, fill: 'rgba(60,40,20,.2)' }, g);
+    el('circle', { cx: 2, cy: 3, r: faceR, fill: 'rgba(35,26,21,.25)' }, g);
     el('circle', { r: faceR, fill: th.face }, g);
     if (o.face === 'learning') {
       el('path', { d: 'M0 ' + (-faceR) + ' A' + faceR + ' ' + faceR + ' 0 0 1 0 ' + faceR + ' Z', fill: '#C9EDB3' }, g);
@@ -103,14 +105,15 @@ class PaperClock {
       el('line', { x1: 0, y1: -faceR, x2: 0, y2: faceR, stroke: '#7A6A5A', 'stroke-width': 1, 'stroke-dasharray': '4 3' }, g);
       el('line', { x1: -faceR, y1: 0, x2: faceR, y2: 0, stroke: '#7A6A5A', 'stroke-width': 1, 'stroke-dasharray': '4 3' }, g);
     }
-    el('circle', { r: faceR, fill: 'url(#paperTex)', opacity: 0.6 }, g);
+    el('circle', { r: faceR, fill: 'url(#paperTex)', opacity: 0.35 }, g);
+    el('circle', { r: faceR, fill: 'none', stroke: INK, 'stroke-width': 1.8 }, g);
     if (o.face === 'learning') {
       const lab = (x, y, txt, fill, size, w) => { const t = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill, 'font-size': size, 'font-weight': w || 600, class: 'ctext' }, g); t.textContent = txt; return t; };
-      lab(30, -30, 'past', '#2F7A26', 13, 700); lab(30, 32, 'past', '#2F7A26', 13, 700);
-      lab(-30, -30, 'to', '#B5531A', 13, 700); lab(-30, 32, 'to', '#B5531A', 13, 700);
-      lab(0, -44, 'o\'clock', '#4A3B2E', 8.5); lab(0, 45, 'half past', '#4A3B2E', 8.5);
-      lab(44, -5, 'quarter', '#4A3B2E', 8.5); lab(44, 5, 'past', '#4A3B2E', 8.5);
-      lab(-44, -5, 'quarter', '#4A3B2E', 8.5); lab(-44, 5, 'to', '#4A3B2E', 8.5);
+      lab(28, -34, 'past', '#2F7A26', 12, 800); lab(28, 36, 'past', '#2F7A26', 12, 800);
+      lab(-28, -34, 'to', '#B5531A', 12, 800); lab(-28, 36, 'to', '#B5531A', 12, 800);
+      lab(0, -40, 'o\'clock', '#4A3B2E', 7.5, 700); lab(0, 42, 'half past', '#4A3B2E', 7.5, 700);
+      lab(34, -5, 'quarter', '#4A3B2E', 7.5, 700); lab(34, 4.5, 'past', '#4A3B2E', 7.5, 700);
+      lab(-34, -5, 'quarter', '#4A3B2E', 7.5, 700); lab(-34, 4.5, 'to', '#4A3B2E', 7.5, 700);
     }
     /* minute marks */
     if (o.marks) {
@@ -151,15 +154,16 @@ class PaperClock {
     /* hands */
     const hands = el('g', {}, s);
     const mkHand = (len, w, c, cl, cd, cls) => {
-      const hg = el('g', { class: cls }, hands);
-      el('path', { d: handPath(len, w, 13), fill: 'rgba(50,30,10,.28)', transform: 'translate(2.5 3.5)' }, hg);
+      const hg0 = el('g', { class: cls }, hands);
+      const hg = el('g', { class: 'hspring' }, hg0);
+      el('path', { d: handPath(len, w, 13), fill: 'rgba(35,26,21,.35)', transform: 'translate(3 4)' }, hg);
       el('path', { d: handPath(len, w, 13), fill: c }, hg);
       el('path', { d: handPath(len - 3, w * 0.42, 9), fill: cl, transform: 'translate(' + (-w * 0.2) + ' 0)', opacity: 0.9 }, hg);
       el('path', { d: handPath(len, w, 13), fill: 'url(#paperTex)', opacity: 0.45 }, hg);
-      el('path', { d: handPath(len, w, 13), fill: 'none', stroke: cd, 'stroke-width': 1 }, hg);
+      el('path', { d: handPath(len, w, 13), fill: 'none', stroke: INK, 'stroke-width': 1.5, 'stroke-linejoin': 'round', class: 'hline' }, hg);
       const hit = el('line', { x1: 0, y1: 10, x2: 0, y2: -len, stroke: 'transparent', 'stroke-width': o.mini ? 1 : 30, 'stroke-linecap': 'round', class: 'hit' }, hg);
       hit.dataset.hand = cls;
-      return hg;
+      return hg0;
     };
     this.hourG = mkHand(54, 13, COL.hour, COL.hourLight, COL.hourDark, 'hourHand');
     this.minG = mkHand(80, 8.5, COL.min, COL.minLight, COL.minDark, 'minHand');
@@ -170,7 +174,7 @@ class PaperClock {
     el('circle', { r: 8, fill: '#D9A21B' }, b);
     el('circle', { r: 6, fill: '#F2C744' }, b);
     el('ellipse', { cx: -2, cy: -2.4, rx: 2.6, ry: 1.6, fill: '#FFF1B8', opacity: 0.9 }, b);
-    el('circle', { r: 8, fill: 'none', stroke: '#9C7410', 'stroke-width': 0.8 }, b);
+    el('circle', { r: 8, fill: 'none', stroke: INK, 'stroke-width': 1.4 }, b);
     this.render();
   }
   /* ---- time state ---- */
@@ -252,7 +256,7 @@ class PaperClock {
     const t = el('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: color, 'font-size': size || 12, 'font-weight': 700, class: 'ctext popin' }, this.overlay);
     t.textContent = text; return t;
   }
-  popNumber(i) { const n = this.numEls[i % 12]; if (n) { n.classList.remove('popnum'); void n.getBBox; n.classList.add('popnum'); } }
+  popNumber(i) { const n = this.numEls[i % 12]; if (n) { n.classList.remove('popnum'); void n.getBBox(); n.classList.add('popnum'); } }
   /* ---- dragging ---- */
   bindDrag() {
     const s = this.svg;
@@ -287,6 +291,10 @@ class PaperClock {
     const onMove = (ev) => { if (!dragging) return; ev.preventDefault(); this.dragTo(dragging, angleAt(ev).a, false); };
     const onUp = () => {
       if (!dragging) return;
+      const sp = (dragging === 'h' ? this.hourG : this.minG).querySelector('.hspring');
+      const t0 = performance.now();
+      const wob = (now) => { const k = now - t0; const a = 5 * Math.exp(-k / 110) * Math.sin(k / 38); sp.setAttribute('transform', 'rotate(' + a.toFixed(2) + ')'); if (k < 520) requestAnimationFrame(wob); else sp.removeAttribute('transform'); };
+      requestAnimationFrame(wob);
       this.hourG.classList.remove('lift'); this.minG.classList.remove('lift');
       s.classList.remove('dragging');
       dragging = null;
@@ -329,9 +337,9 @@ class PaperClock {
 function gearSVG(r, teeth, color, extra) {
   const s = el('svg', { viewBox: (-r - 4) + ' ' + (-r - 4) + ' ' + (2 * r + 8) + ' ' + (2 * r + 8), class: 'gear ' + (extra || '') });
   el('path', { d: gearPath(r, teeth, r * 0.18), fill: 'rgba(60,40,20,.22)', transform: 'translate(2 3)' }, s);
-  el('path', { d: gearPath(r, teeth, r * 0.18), fill: color }, s);
+  el('path', { d: gearPath(r, teeth, r * 0.18), fill: color, stroke: INK, 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, s);
   el('path', { d: gearPath(r, teeth, r * 0.18), fill: 'url(#paperTex)', opacity: 0.5 }, s);
   el('circle', { r: r * 0.42, fill: 'rgba(255,255,255,.35)' }, s);
-  el('circle', { r: r * 0.16, fill: '#D9A21B' }, s);
+  el('circle', { r: r * 0.16, fill: '#FFD23F', stroke: INK, 'stroke-width': 2 }, s);
   return s;
 }

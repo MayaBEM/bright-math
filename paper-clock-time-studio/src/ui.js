@@ -132,6 +132,14 @@ function digitalHTML(t, mode24, big) {
   if (!mode24) s += '<span class="dap">' + TW.ampm(t) + '</span>';
   return s + '</div>';
 }
+/* digital clock that flips only the digits that change */
+function setDigital(host, t, mode24, big) {
+  const prev = host.dataset.prev || '';
+  host.innerHTML = digitalHTML(t, mode24, big);
+  const now = $$('b', host).map((b) => b.textContent).join('') + (mode24 ? '' : TW.ampm(t));
+  if (prev) $$('b', host).forEach((b, i) => { if (prev.length !== now.length || prev[i] !== b.textContent) b.classList.add('flip'); });
+  host.dataset.prev = now;
+}
 function dayStripHTML() {
   return '<div class="daystrip"><div class="dsbar">' +
     '<span class="dsb b1"></span><span class="dsb b2"></span><span class="dsb b3"></span><span class="dsb b4"></span><span class="dsb b5"></span>' +
@@ -163,7 +171,7 @@ function skyColors(t) {
 function skyHTML() {
   let stars = '';
   for (let i = 0; i < 14; i++) stars += '<span class="skystar" style="left:' + (5 + (i * 37) % 90) + '%;top:' + (6 + (i * 23) % 40) + '%"></span>';
-  return '<div class="sky"><div class="skystars">' + stars + '</div><div class="skysun"></div><div class="skymoon"></div>' +
+  return '<div class="sky"><div class="skystars">' + stars + '</div><div class="skysun"></div><div class="skymoon"><svg viewBox="0 0 40 40"><path d="M24 4 a16 16 0 1 0 12 24 a13 13 0 1 1 -12 -24z" fill="#F6E27A" stroke="#231A15" stroke-width="2" stroke-linejoin="round"/><circle cx="14" cy="22" r="2" fill="#E8C94A"/><circle cx="19" cy="30" r="1.6" fill="#E8C94A"/></svg></div>' +
     '<svg class="cloud c1" viewBox="0 0 120 50"><path d="M10 44 Q0 44 4 34 Q8 22 24 26 Q28 8 50 12 Q66 0 80 16 Q100 10 104 28 Q120 30 114 44Z" fill="#fff"/></svg>' +
     '<svg class="cloud c2" viewBox="0 0 120 50"><path d="M10 44 Q0 44 4 34 Q8 22 24 26 Q28 8 50 12 Q66 0 80 16 Q100 10 104 28 Q120 30 114 44Z" fill="#fff"/></svg>' +
     '<svg class="hills" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 40 Q60 10 130 34 Q200 54 270 24 Q340 0 400 30 V60 H0Z" fill="#7CC47A"/><path d="M0 52 Q90 30 180 48 Q280 64 400 44 V60 H0Z" fill="#4BAE7F"/></svg></div>';
@@ -276,6 +284,31 @@ function makeDnD(root, opts) {
     };
     window.addEventListener('pointermove', mv, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
   });
+}
+
+/* ---- a friend pops up to cheer ---- */
+function cheer(text) {
+  const old = $('.cheer'); if (old) old.parentNode.removeChild(old);
+  const c = h('div', { class: 'cheer', 'aria-hidden': 'true' }, '<div class="cheerchar">' + ART.character(S.set.character, 'happy') + '</div><div class="cheerbub">' + text + '</div>');
+  document.body.appendChild(c);
+  setTimeout(() => c.classList.add('out'), 1500);
+  setTimeout(() => { if (c.parentNode) c.parentNode.removeChild(c); }, 1950);
+}
+function sparkle(el, n) {
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const cols = ['#FFD23F', '#FF6FA5', '#4DB8FF', '#3DD6A3'];
+  n = n || 8;
+  for (let i = 0; i < n; i++) {
+    const s = h('div', { class: 'spark' });
+    s.style.left = (r.left + r.width / 2) + 'px'; s.style.top = (r.top + r.height / 2) + 'px';
+    s.style.background = cols[i % 4];
+    const a = (i / n) * Math.PI * 2;
+    s.style.setProperty('--dx', Math.cos(a) * (50 + Math.random() * 40) + 'px');
+    s.style.setProperty('--dy', Math.sin(a) * (50 + Math.random() * 40) + 'px');
+    document.body.appendChild(s);
+    setTimeout(() => { if (s.parentNode) s.parentNode.removeChild(s); }, 750);
+  }
 }
 
 /* ---- character helper with speech note ---- */

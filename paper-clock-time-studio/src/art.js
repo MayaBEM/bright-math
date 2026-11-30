@@ -8,7 +8,8 @@ const ART = (() => {
     fox: { name: 'Fifi', animal: 'fox', body: '#EE6B2F', dark: '#C24E1B', light: '#FFF4E6', inner: '#3A2A22', cost: 20 },
     penguin: { name: 'Pip', animal: 'penguin', body: '#2E4A6B', dark: '#1E3350', light: '#FFFFFF', inner: '#F6A623', cost: 32 }
   };
-  function eyes(mood, y, gap, big) {
+  function eyes(mood, y, gap, big) { return '<g class="eyes">' + eyes0(mood, y, gap, big) + '</g>'; }
+  function eyes0(mood, y, gap, big) {
     const L = 60 - gap, R = 60 + gap, r = big ? 6 : 4.6;
     if (mood === 'happy') {
       return '<path d="M' + (L - 6) + ' ' + (y + 2) + ' Q' + L + ' ' + (y - 6) + ' ' + (L + 6) + ' ' + (y + 2) + '" stroke="#2E2622" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
@@ -30,7 +31,7 @@ const ART = (() => {
   }
   function character(kind, mood) {
     const c = CH[kind] || CH.cat; mood = mood || 'idle';
-    let s = '<svg viewBox="0 0 120 140" class="charsvg">';
+    let s = '<svg viewBox="0 0 120 140" class="charsvg mood-' + mood + '">';
     s += '<ellipse cx="62" cy="134" rx="34" ry="5" fill="rgba(60,40,20,.22)"/>';
     // body
     const body = (fill) => '<path d="M34 132 Q30 100 42 90 L78 90 Q90 100 86 132 Z" fill="' + fill + '"/>';

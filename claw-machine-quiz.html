@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#7FD0F2">
@@ -67,14 +66,14 @@ body[data-screen=start] #b-home,body[data-screen=start] .logo-sm,body[data-scree
 .qpic{flex:0 1 auto;height:7.4em;max-width:48%;display:flex;align-items:center;justify-content:center;background:#FFFDF5;border:3px solid var(--ink);padding:.2em}
 .qpic svg,.qpic img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
 .ans{display:grid;gap:.45em;flex:none}
-.ans.c1{grid-template-columns:minmax(0,1fr)}.ans.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.ans.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.ans.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ans.c1{grid-template-columns:minmax(0,1fr)}.ans.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.ans.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.ans.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.ans.c2>.opt:nth-child(3):last-child{grid-column:1/-1}
 .ans{padding-top:.2em}
 .opt{display:flex;align-items:center;gap:.5em;text-align:left;font-weight:700;font-size:1.15em;padding:.36em .5em;border:3px solid var(--ink);box-shadow:0 .2em 0 #000;color:var(--ink);min-height:2.3em;position:relative}
 .opt.o0{background:#FFD23F}.opt.o1{background:#6FE0D2}.opt.o2{background:#FF9E80}.opt.o3{background:#8CCBFF}
 .opt:active:not(:disabled){transform:translateY(.15em);box-shadow:0 .05em 0 #000}
 @media(hover:hover){.opt:hover:not(:disabled){filter:brightness(1.08)}}
 .opt .k{font-family:LilitaOne,sans-serif;font-weight:400;background:var(--ink);color:var(--cream);min-width:1.55em;height:1.55em;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:.85em}
-.opt .ot{flex:1}
+.opt .ot{flex:1;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none}
 .opt.right{background:var(--ok)!important;color:#fff}.opt.wrong{background:var(--bad)!important;color:#fff}
 .opt.dim{opacity:.4}
 .opt:disabled{cursor:default}
@@ -124,7 +123,7 @@ body[data-screen=start] #b-home,body[data-screen=start] .logo-sm,body[data-scree
 .tiles b{display:block;font:400 2em LilitaOne,sans-serif;line-height:1}
 .tiles span{font-size:.78em;font-weight:700}
 .trow2{display:flex;align-items:center;gap:8px;background:var(--tc);color:var(--tt);border:3px solid var(--ink);padding:6px 10px;margin-bottom:8px;font-weight:700;box-shadow:3px 3px 0 var(--ink)}
-.trow2 .nm{flex:1;font-family:LilitaOne,sans-serif;font-weight:400;font-size:1.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow2 .nm{flex:1;min-width:0;font-family:LilitaOne,sans-serif;font-weight:400;font-size:1.2em;line-height:1.1;overflow-wrap:anywhere}
 .trow2 .pts{font:400 1.7em LilitaOne,sans-serif;background:var(--cream);color:var(--ink);border:3px solid var(--ink);min-width:1.7em;text-align:center;line-height:1.2}
 .trow2.cur{transform:translateX(8px);box-shadow:-8px 0 0 var(--ink),3px 3px 0 var(--ink)}
 .hint{font-size:.85em;color:#5B4F68;margin:.5em 0}
@@ -132,7 +131,7 @@ body[data-screen=start] #b-home,body[data-screen=start] .logo-sm,body[data-scree
 .shelfgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:3px solid var(--ink);background:#C98E46}
 .cub{position:relative;aspect-ratio:1/1.12;border-bottom:7px solid #8A5A24;border-right:2px solid #8A5A24;background:linear-gradient(#E9B36A,#DDA35A);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:2px;overflow:hidden}
 .cub .pz{width:78%;height:auto;display:block}
-.cub span{font:700 11px Lexend,sans-serif;background:#FFF8E7;border:2px solid var(--ink);padding:1px 4px;margin-bottom:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cub span{font:700 10px Lexend,sans-serif;background:#FFF8E7;border:2px solid var(--ink);padding:1px 3px;margin-bottom:2px;max-width:100%;white-space:normal;text-align:center;line-height:1.1;overflow-wrap:normal}
 #shelfside .btn{margin-top:10px;width:100%}
 .mini{margin-top:10px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:.85em}
 .mini>div{display:flex;gap:2px;flex-wrap:wrap}
@@ -199,7 +198,7 @@ body[data-mode=start] #start{justify-content:flex-start}
 .ptag::before{content:'';position:absolute;left:10px;top:50%;width:14px;height:14px;margin-top:-7px;border:3px solid var(--ink);background:var(--tom);transform:rotate(45deg)}
 .ptag::after{content:'';position:absolute;left:-34px;top:50%;width:46px;height:3px;background:var(--ink);transform:rotate(-12deg)}
 .tlab{font:700 .7em Lexend,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--tom)}
-.tw{font:400 2.6em LilitaOne,sans-serif;line-height:1.05;word-break:break-word}
+.tw{font:400 2.6em LilitaOne,sans-serif;line-height:1.05;overflow-wrap:normal;word-break:normal}
 .tw.math{font-size:2.2em}
 .say{background:#E6F6FF;border:3px solid var(--ink);padding:10px 14px;margin:8px 0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .sayhead{display:flex;align-items:center;gap:12px;width:100%;flex-wrap:wrap}
@@ -224,9 +223,9 @@ body[data-mode=start] #start{justify-content:flex-start}
 .unlock>span{font:400 1.4em LilitaOne,sans-serif}
 /* Mission intro + learned */
 .intro{text-align:center}.intro h2{justify-content:center}
-.mtargets{display:flex;justify-content:center;gap:14px;margin:8px 0}
-.mtargets div{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:6px 10px 8px}
-.mtargets .pz{width:96px;height:96px;animation:bob 1.8s ease-in-out infinite}
+.mtargets{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,104px);justify-content:center;gap:10px;margin:8px 0}
+.mtargets div{display:flex;flex-direction:column;align-items:center;min-width:0;background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:6px 4px 8px}.mtargets b{font-size:.9em;line-height:1.15;text-align:center;overflow-wrap:normal;max-width:100%}
+.mtargets .pz{width:100%;max-width:92px;height:auto;aspect-ratio:1;animation:bob 1.8s ease-in-out infinite}
 .mtargets div:nth-child(2) .pz{animation-delay:.3s}.mtargets div:nth-child(3) .pz{animation-delay:.6s}
 .mline{font-weight:700;font-size:1.1em}
 .bonus{display:block;font-size:.65em;color:var(--teal)}
@@ -236,10 +235,10 @@ body[data-mode=start] #start{justify-content:flex-start}
 .learn>div:nth-child(2) h3{color:var(--tom)}
 .learn ul{margin:0;padding-left:18px}.learn li{margin:5px 0;line-height:1.35;font-size:.92em}
 .learn li span{color:#5B4F68}
-@media (max-width:720px){.learn{grid-template-columns:1fr}.mtargets .pz{width:70px;height:70px}}
+@media (max-width:720px){.learn{grid-template-columns:1fr}.mtargets{grid-auto-columns:minmax(0,84px);gap:7px}}
 /* Shelf modal & shop */
 .bigshelf{display:grid;grid-template-columns:repeat(6,1fr);border:4px solid var(--ink);background:#C98E46;margin-top:12px;max-height:56vh;overflow:auto}
-.bigshelf .cub span{font-size:12px}
+.bigshelf .cub span{font-size:11px}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .shop .item{border:3px solid var(--ink);background:#fff;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:4px 4px 0 var(--ink);font-family:Lexend,sans-serif}
 .shop .item.on{background:var(--sun);outline:3px solid var(--ink);outline-offset:3px}
@@ -1181,7 +1180,7 @@ function computeLayout(W, H, screen) {
     const sideNeed = 2 * 220 + 48;
     if (H >= 600 && W - 700 * s >= sideNeed) {
       L.mode = 'wide'; L.s = s; L.mx = (W - 700 * s) / 2; L.my = hud;
-      L.qOn = true; L.q = { x: L.mx + 40 * s, y: L.my + 82 * s, w: 620 * s, h: 322 * s };
+      L.qOn = true; L.q = { x: L.mx + 40 * s, y: L.my + 82 * s, w: 620 * s, h: 322 * s }; L.qMax = 650 * s;
       const sw = Math.min(330, L.mx - 28);
       L.board = { x: L.mx - 16 - sw, y: hud + 6, w: sw, h: Math.min(H - hud - 20, 560) };
       L.shelf = { x: L.mx + 700 * s + 16, y: hud + 6, w: sw, h: Math.min(H - hud - 20, 560) };
@@ -1199,14 +1198,14 @@ function computeLayout(W, H, screen) {
     const hud = 64, bottom = 150;
     const s = Math.min((W - 24) / 700, (H - hud - bottom - 8) / 1000);
     L.mode = 'tall'; L.s = s; L.mx = (W - 700 * s) / 2; L.my = hud;
-    L.qOn = true; L.q = { x: L.mx + 40 * s, y: L.my + 82 * s, w: 620 * s, h: 322 * s };
+    L.qOn = true; L.q = { x: L.mx + 40 * s, y: L.my + 82 * s, w: 620 * s, h: 322 * s }; L.qMax = 650 * s;
     L.board = { x: 12, y: L.my + 1000 * s + 10, w: W - 24, h: H - (L.my + 1000 * s) - 18 };
     return L;
   }
   const hud = 58, qh = Math.round(Math.max(236, H * 0.37));
   const s = Math.min((W - 16) / 700, (H - hud - qh - 16) / 1000);
   L.mode = 'narrow'; L.s = s; L.mx = (W - 700 * s) / 2; L.my = hud + qh + 8;
-  L.qOn = false; L.q = { x: 8, y: hud, w: W - 16, h: qh };
+  L.qOn = false; L.q = { x: 8, y: hud, w: W - 16, h: qh }; L.qMax = Math.max(qh, H - hud - 120);
   return L;
 }
 
@@ -1504,10 +1503,28 @@ const UI = {
   },
   fit() {
     const q = $('#qp'), L = ENG.L; if (!L || q.classList.contains('hide')) return;
-    let fs = clamp(Math.min(L.q.h / 8.6, L.q.w / 19), 12, 34);
-    q.style.fontSize = fs + 'px';
-    let n = 0;
-    while (q.scrollHeight > q.clientHeight + 1 && fs > 9 && n++ < 30) { fs -= 0.75; q.style.fontSize = fs + 'px'; }
+    const fs = clamp(Math.min(L.q.h / 8.6, L.q.w / 19), 12, 34);
+    const wide = () => [...q.querySelectorAll('.opt .ot, .opt, .qtext, .rightans, .tyrow, .remember, .expl, .why')].some(e => e.scrollWidth > e.clientWidth + 1);
+    const tall = () => q.scrollHeight > q.clientHeight + 1;
+    const shrink = start => { let f = start, n = 0; q.style.fontSize = f + 'px'; while ((tall() || wide()) && f > 9 && n++ < 60) { f -= 0.5; q.style.fontSize = f + 'px'; } return f; };
+    const ans = q.querySelector('.ans');
+    // a word must never stick out of its box: try the rendered columns and fewer columns, keep the layout with the biggest text
+    const best = () => {
+      if (!ans) return { c: 0, f: shrink(fs) };
+      const cur = +((ans.className.match(/c(\d)/) || [0, 1])[1]), n = ans.children.length;
+      const opts = [cur].concat([2, 1].filter(c => c < cur && (c !== 2 || n % 2 === 0 || n === 3)));
+      let b = null;
+      for (const c of opts) { ans.className = 'ans c' + c; const f = shrink(fs); if (!b || f > b.f + 0.01) b = { c, f }; }
+      ans.className = 'ans c' + b.c; return b;
+    };
+    // if the text would get too small, let the panel grow down over the machine glass (the claw is not used while a question is open)
+    const minF = Math.min(fs, 16), grow = (G.phase === 'question' || G.phase === 'feedback' || G.phase === 'coin') && L.qMax > L.q.h;
+    let h = L.q.h; q.style.height = h + 'px';
+    let b = best();
+    while (grow && b.f < minF && h < L.qMax) { h = Math.min(L.qMax, h + 24); q.style.height = h + 'px'; b = best(); }
+    q.classList.toggle('grown', h > L.q.h + 1);
+    if (ans) ans.className = 'ans c' + b.c;
+    shrink(b.f);
   },
 
   /* ---------- question panel ---------- */
@@ -1546,7 +1563,7 @@ const UI = {
       }
       let fb = '';
       if (ph === 'coin') fb = `<div class="fb ok">${ICON.tick} Correct! Here comes a coin...</div>`;
-      if (ph === 'feedback') fb = `<div class="fb bad"><div class="why"><b>Remember</b>${fmt(q.e)}${q.retry ? '' : '<small>This one comes back soon for a second try.</small>'}</div><button class="btn go" id="nextq">Next</button></div>`;
+      if (ph === 'feedback') fb = `<div class="fb bad"><div class="why"><b>Remember</b><span class="wt">${fmt(q.e)}</span>${q.retry ? '' : '<small>This one comes back soon for a second try.</small>'}</div><button class="btn go" id="nextq">Next</button></div>`;
       el.classList.toggle('fbmode', ph !== 'question');
       el.innerHTML = chips + head + `<div class="qmain${pic ? ' haspic' : ''}">${pic}<div class="qtext">${fmt(q.q)}</div></div>` + ans + fb;
       if (ph === 'question') {
@@ -1657,6 +1674,8 @@ const UI = {
       ${tagHTML}
       <div class="judge big"><span>Teacher:</span><button class="btn go" id="pc-ok">${ICON.tick} Correct</button><button class="btn no" id="pc-no">${ICON.cross} Not yet</button></div>
       <p class="hint small" id="pc-hint">Correct: the prize goes on the shelf.</p></div>`, 'prize');
+    const fitW = el => { if (!el) return; let f = parseFloat(getComputedStyle(el).fontSize), n = 0; while (el.scrollWidth > el.clientWidth + 1 && f > 12 && n++ < 60) { f -= 1; el.style.fontSize = f + 'px'; } };
+    requestAnimationFrame(() => { fitW($('.tw', box)); fitW($('.pname', box)); });
     const lv = $('#pc-lv', box);
     if (lv) $$('button', lv).forEach(b => b.onclick = () => { const l = +b.dataset.l; G.settings.sayLevel = l; G.save(); $$('button', lv).forEach(x => x.classList.toggle('on', x === b)); $('#pc-say', box).textContent = l === 1 ? t.l1 : t.l2; AU.play('click'); });
     const sh = $('#pc-show', box); if (sh) sh.onclick = () => { $('#pc-ans', box).classList.toggle('hide'); AU.play('click'); };

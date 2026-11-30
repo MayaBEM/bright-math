@@ -3186,7 +3186,7 @@ const RENDER = {
       });
     } else {
       const opts = shuffle([correct].concat(readDistractors(q.t, level).map((x) => timeText(x, style))));
-      optionButtons(work, opts, correct, (ok) => after(ok));
+      optionButtons(work, opts, correct, (ok, o) => after(ok, ok ? null : 'It\'s ' + o + '.'));
     }
   },
   set(q, area, done, level) {
@@ -3309,7 +3309,7 @@ const RENDER = {
         if (pz) { if (q.dir === 'to24') ok = pz.t === q.t && /^\d{2}[:.]\d{2}$/.test(v.trim()); else ok = pz.t === q.t && /[ap]\.?\s?m/i.test(v); }
         after(ok, v); fixStrip();
       });
-    } else optionButtons(area, opts, correct, (ok) => { after(ok); fixStrip(); });
+    } else optionButtons(area, opts, correct, (ok, o) => { after(ok, ok ? null : o); fixStrip(); });
   },
   elapsed(q, area, done, level) {
     const c = ECTX[q.ctx], s = q.s, e = q.s + q.d;
@@ -3338,7 +3338,7 @@ const RENDER = {
       shuffle([60, -60, 10, -10, 15, -15, 30, 5, -5, 100]).forEach((d) => { if (set.size < 4) set.add(lab(ans + (d === 100 ? (q.kind === 'end' ? -2 * q.d : 2 * q.d) : d))); });
       opts = shuffle(Array.from(set));
     }
-    optionButtons(area, opts, correct, (ok) => done(ok, explainElapsed(s, e, ampm), '<p class="right"><b>CORRECT ANSWER</b> ' + correct + '</p>'));
+    optionButtons(area, opts, correct, (ok, o) => done(ok, explainElapsed(s, e, ampm), (ok ? '' : yourAns(o, false)) + '<p class="right"><b>CORRECT ANSWER</b> ' + correct + '</p>'));
   },
   myday(q, area, done, level) {
     const style = answerStyle();

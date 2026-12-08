@@ -54,7 +54,7 @@ Grades 4–8 and ESL learners. 3 levels × 20 questions = 60 questions. 4 questi
 ## 3. WAKE-UP LINES (when Ava shines her flashlight)
 
 **Rex (Dinosaur Hall)**
-- "ROAR! Oh, sorry. That's just the way I say hello. I'm the dinosaur who scares nobody!"
+- "ROAR! Oh, sorry. That's just the way I say hello. I'm the dinosaur that scares nobody!"
 - "These are the tiny arms that can't reach my toes. Can you help me with my labels?"
 - "This is the egg that I guard all night. It's millions of years old, so please don't drop it!"
 
@@ -126,7 +126,7 @@ Grades 4–8 and ESL learners. 3 levels × 20 questions = 60 questions. 4 questi
 **Card H1: extra information = commas**
 - Extra information goes between **two commas**.
 - Use this with names and with things there is only one of.
-- *Rex, who is a T-rex skeleton, loves to dance.*
+- *Ugo, who loves painting, lives in a cave.*
 - 🛡️ **Sir Lance's tip:** "Commas are like my shield. One in front, one behind!"
 
 **Card H2: never "that" after a comma**
@@ -518,12 +518,13 @@ This is the number. Ava called it on Ringo.
 
 **H1 · Add commas**
 Which label is correct?
-- A) Rex, who is a T-rex skeleton, loves to dance.
-- B) Rex who is a T-rex skeleton, loves to dance.
-- C) Rex, who is a T-rex skeleton loves to dance.
+There is only one T-rex skeleton in the hall.
+- A) The T-rex skeleton, which is very tall, stands in the middle of the hall.
+- B) The T-rex skeleton which is very tall, stands in the middle of the hall.
+- C) The T-rex skeleton, which is very tall stands in the middle of the hall.
 
 ✅ **Answer:** A
-💡 **Why:** *Who is a T-rex skeleton* is extra information about a name, so it needs two commas.
+💡 **Why:** *Which is very tall* is extra information, so it needs two commas: one before and one after.
 
 **H2 · Multiple choice**
 The dinosaur egg, ___ is very old, has turned into stone.
@@ -613,7 +614,7 @@ This is the castle | **in where** | knights lived.
 Tap the mistake, then choose the fix: in which / in whom / in whose
 
 ✅ **Answer:** *in where* → *in which*
-💡 **Why:** After a preposition we use *which* for places and things. We never say *in where*.
+💡 **Why:** After a preposition we use *which* for places and things. We never say *in where*. (Just *where* is also fine: *the castle where knights lived*.)
 
 #### 🎨 Stone Age Room (Ugo)
 
@@ -740,6 +741,7 @@ After each room, Ava becomes the tour guide. Students say the frames out loud (o
 - ❌ **ใส่ comma ตัวเดียว** (ลืมตัวปิด): ข้อมูลเสริมต้องมี comma **คู่** เหมือนวงเล็บ
 - ❌ **ใส่ comma กับข้อมูลที่ต้องใช้ระบุ**: ถ้ามีชุดเกราะ 2 ชุด แล้วบอกว่า "ชุดที่บุบ" แปลว่าข้อมูลนี้จำเป็น ไม่ใส่ comma
 - ❌ ***in where / to who***: หลัง preposition ใช้ *which* (สิ่งของ) และ *whom* (คน) เท่านั้น
+  - หมายเหตุ: ในภาษาพูดจะได้ยิน *the girl who Ringo talks to* ซึ่งใช้ได้ (preposition อยู่ท้ายประโยค) แต่ถ้า preposition อยู่หน้า ต้องเป็น *to whom* เสมอ ในเกมจึงถือว่า *to who* ผิด
 
 **ไอเดียต่อยอดในห้องเรียน**
 - ให้นักเรียนเดินทัวร์ห้องเรียนแล้วทำป้ายให้ของจริง (*This is the pencil case which…*)

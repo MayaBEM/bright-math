@@ -20,3 +20,11 @@ Creator: Maya (Bright EngMath). AI-assisted: Maya designed the product and made 
 - Checked every question twice: one correct answer only, pronouns match each character, commas in non-defining clauses, no "that" after a comma, the pronoun left out only where it is the object, and simple true facts.
 - Listed the points it was not sure about for Maya to decide.
 - No web app built yet.
+
+### 2026-12-08: Changes Maya approved ("use your best recommendations")
+- Rex and Ringo now use *that/which*, never *who*, so the game always matches the rule "who = people". Rex's wake-up line and Hard question H1 were changed (H1 is now about the T-rex skeleton, with *which*). The rule card H1 example now uses Ugo.
+- Kept British spelling (armour, favourite, mum), as Maya wrote "armour".
+- Kept fill the gap as a word bank and join two sentences as multiple choice, so each question has one answer.
+- H12: added to the reason that *where* on its own is also correct.
+- Kept *to who* as wrong, and added a note to the Thai Teacher tip explaining why.
+- Kept the golden cat statue, the "a dinosaur" egg and footprint labels, and the cat's name *Purrfect*.

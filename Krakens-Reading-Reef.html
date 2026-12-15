@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -171,17 +170,17 @@ body.noUL #sentence .w.f{text-decoration:none}
 #map .node .sign{font-size:clamp(14px,min(calc(2.3 * var(--vh, 1vh)),3.68vw),22px);white-space:nowrap}
 #map .node .meta{font-size:clamp(12px,min(calc(1.8 * var(--vh, 1vh)),2.88vw),16px);font-weight:600;color:#fff;text-shadow:0 1px 4px rgba(0,30,60,.9);text-align:center;white-space:nowrap}
 #map .node .bdg{position:absolute;right:-18px;top:-18px;width:44%;filter:drop-shadow(0 0 8px rgba(255,240,170,.9))}
-#map .node .here{position:absolute;left:-30%;top:-34%;width:46%;filter:drop-shadow(0 0 10px rgba(120,230,255,.9));animation:bob 2.4s ease-in-out infinite}
+#map .node .here{position:absolute;left:-30%;top:-34%;width:46%;filter:drop-shadow(0 0 10px rgba(120,230,255,.9));animation:bob 2.4s ease-in-out infinite;will-change:transform;backface-visibility:hidden}
 #map .node .stars{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:2px}
 #map .node .stars i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.35);border:1px solid #fff}
 #map .node .stars i.on{background:#fff;box-shadow:0 0 6px #fff}
-@keyframes bob{50%{transform:translateY(-8px)}}
+@keyframes bob{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-8px,0)}}
 #mapModes{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;z-index:3;flex-wrap:wrap}
 #mapModes .sbtn{font-size:clamp(14px,min(calc(2.2 * var(--vh, 1vh)),3.52vw),20px);min-height:44px;opacity:.75}
 #mapModes .sbtn.on{opacity:1;outline:3px solid #fff;outline-offset:2px}
 #mapBack{position:absolute;right:12px;top:10px;z-index:3;display:flex;gap:8px}
-#map .fishdeco{position:absolute;pointer-events:none;opacity:.9;animation:swimX linear infinite}
-@keyframes swimX{from{transform:translateX(-20vw)}to{transform:translateX(120vw)}}
+#map .fishdeco{position:absolute;left:0;pointer-events:none;opacity:.9;animation:swimX linear infinite;will-change:transform;backface-visibility:hidden}
+@keyframes swimX{from{transform:translate3d(-20vw,0,0)}to{transform:translate3d(120vw,0,0)}}
 
 /* ---------- celebrations & overlays ---------- */
 #celebrate{z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(calc(2 * var(--vh, 1vh)),3.2vw);pointer-events:auto;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.28),rgba(10,60,110,.18) 60%,rgba(5,30,70,.35))}
@@ -1974,12 +1973,13 @@ const Sea = (() => {
 
   /* ---------------- sea map ---------------- */
   let mapMode = 'read';
+  let mapSize = [0, 0, false];
   function openMap() {
     G = null; busy = false; show('map'); SFX.ambience('sunny');
     const W = innerWidth, H = innerHeight, port = H > W * 1.05;
     const pos = port ? [[.3, .17], [.7, .32], [.3, .47], [.7, .62], [.32, .76]] : [[.13, .27], [.33, .42], [.53, .55], [.72, .41], [.88, .63]];
     const nw = port ? Math.min(W * .38, H * .15) : Math.min(W * .16, H * .27);
-    const nodes = $('#mapNodes'); nodes.innerHTML = '';
+    mapSize = [W, H, port]; const nodes = $('#mapNodes'); nodes.innerHTML = '';
     const pts = pos.map(([x, y]) => [x * W, y * H]);
     let d = `M${pts[0][0]},${pts[0][1] - H * .2}`; pts.forEach((p, i) => { const q = i ? pts[i - 1] : [p[0], p[1] - H * .2]; d += ` C${q[0]},${(q[1] + p[1]) / 2} ${p[0]},${(q[1] + p[1]) / 2} ${p[0]},${p[1]}`; });
     $('#mapPath').innerHTML = `<path d="${d}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="18" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff7c2" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>`;
@@ -1988,10 +1988,11 @@ const Sea = (() => {
       const stars = Array.from({ length: 12 }, (_, k) => `<i class="${zs.done.includes(k) ? 'on' : ''}"></i>`).join('');
       n.innerHTML = `<div class="port" style="background-image:url(${ASSETS[Z.bg]})">${zs.complete ? `<img class="bdg" src="${badgeURL(Z.badge)}" alt="">` : ''}${(S.lastZone || 1) === Z.id ? `<img class="here" src="${ASSETS.kraken_float}" alt="">` : ''}<div class="stars">${stars}</div></div><div class="sign">${i + 1}. ${Z.name}</div><div class="meta">${zs.done.length}/12 · ${Z.book}</div>`;
       n.onclick = () => { SFX.init(); SFX.tap(); startPlay(mapMode === 'mixed' ? 'read' : mapMode, Z.id); };
+      const hr = n.querySelector('.here'); if (hr) hr.style.animationDelay = (-((performance.now() / 1000) % 2.4)).toFixed(2) + 's';
       nodes.appendChild(n);
     });
     // a few of Maya's fish swimming across the map
-    ['tang', 'butterflyfish', 'silverfish', 'angelfish', 'manta'].forEach((f, i) => { const im = document.createElement('img'); im.className = 'fishdeco'; im.src = ASSETS[f]; im.style.top = (12 + i * 17) + '%'; im.style.height = (f === 'manta' ? 9 : 5) + 'vh'; im.style.opacity = .55 + i * .08; im.style.animationDuration = (22 + i * 7) + 's'; im.style.animationDelay = (-i * 6) + 's'; nodes.appendChild(im); });
+    ['tang', 'butterflyfish', 'silverfish', 'angelfish', 'manta'].forEach((f, i) => { const im = document.createElement('img'); im.className = 'fishdeco'; im.src = ASSETS[f]; im.style.top = (12 + i * 17) + '%'; im.style.height = (f === 'manta' ? 9 : 5) + 'vh'; im.style.opacity = .55 + i * .08; const dur = 22 + i * 7; im.style.animationDuration = dur + 's'; im.style.animationDelay = (-((performance.now() / 1000 + i * 6) % dur)).toFixed(2) + 's'; nodes.appendChild(im); });
     $$('#mapModes .sbtn').forEach(b => b.classList.toggle('on', b.dataset.mode === mapMode));
     $('#mapReview').textContent = `Review (${S.review.length})`;
   }
@@ -2178,7 +2179,8 @@ const Sea = (() => {
     });
     document.addEventListener('keydown', e => { if (screen !== 'play' || $('#teacher').classList.contains('hidden') === false) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); good(); } if (e.key === 'r' || e.key === 'Backspace') again(); });
     const _of = Sea.onFrame; Sea.onFrame = dt => { _of && _of(dt); idleTick(dt); };
-    Sea.onResize = () => { layout(); if (screen === 'map') openMap(); };
+    // rebuild the map only when its size really changed (Safari's toolbar fires many small resizes), and only once things settle
+    let mapRT = 0; Sea.onResize = () => { layout(); if (screen !== 'map') return; clearTimeout(mapRT); mapRT = setTimeout(() => { if (screen === 'map' && (Math.abs(innerWidth - mapSize[0]) > 2 || Math.abs(innerHeight - mapSize[1]) > 60 || (innerHeight > innerWidth * 1.05) !== mapSize[2])) openMap(); }, 250); };
   }
   function openMapOrPlay(m) { mapMode = m === 'race' ? 'race' : 'read'; openMap(); }
 
